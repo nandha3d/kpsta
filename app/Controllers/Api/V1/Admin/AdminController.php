@@ -676,20 +676,22 @@ class AdminController extends BaseApiController
         }
 
         $imgFile = trim((string)($json['image'] ?? $json['photo'] ?? ''));
+        $prevPositions = $this->sanitizePreviousPositions($json['previous_positions'] ?? null);
 
         $data = [
-            'name'            => $name,
-            'designation'     => $designationId,
-            'phone'           => !empty($json['phone']) ? trim((string)$json['phone']) : null,
-            'email'           => !empty($json['email']) ? trim((string)$json['email']) : null,
-            'level'           => $level,
-            'section_heading' => $sectionHeading,
-            'year'            => trim((string)($json['year'] ?? '')),
-            'is_former'       => $isFormer,
-            'is_publish'      => isset($json['is_publish']) ? (!empty($json['is_publish']) ? 1 : 0) : 1,
-            'image'           => $imgFile,
-            'position'        => (int)($json['position'] ?? 25),
-            'created_at'      => date('Y-m-d H:i:s'),
+            'name'               => $name,
+            'designation'        => $designationId,
+            'phone'              => !empty($json['phone']) ? trim((string)$json['phone']) : null,
+            'email'              => !empty($json['email']) ? trim((string)$json['email']) : null,
+            'level'              => $level,
+            'section_heading'    => $sectionHeading,
+            'year'               => trim((string)($json['year'] ?? '')),
+            'is_former'          => $isFormer,
+            'is_publish'         => isset($json['is_publish']) ? (!empty($json['is_publish']) ? 1 : 0) : 1,
+            'image'              => $imgFile,
+            'position'           => (isset($json['position']) && is_numeric($json['position']) && (int)$json['position'] > 0) ? (int)$json['position'] : ($isFormer ? 99 : 25),
+            'previous_positions' => json_encode($prevPositions),
+            'created_at'         => date('Y-m-d H:i:s'),
         ];
 
         $db = \Config\Database::connect();
@@ -748,8 +750,11 @@ class AdminController extends BaseApiController
         if (isset($json['year'])) {
             $update['year'] = trim((string)$json['year']);
         }
-        if (isset($json['position'])) {
+        if (isset($json['position']) && is_numeric($json['position']) && (int)$json['position'] > 0) {
             $update['position'] = (int)$json['position'];
+        }
+        if (array_key_exists('previous_positions', $json)) {
+            $update['previous_positions'] = json_encode($this->sanitizePreviousPositions($json['previous_positions']));
         }
         if (isset($json['is_publish'])) {
             $update['is_publish'] = !empty($json['is_publish']) ? 1 : 0;
@@ -778,6 +783,36 @@ class AdminController extends BaseApiController
         }
 
         return $this->respondSuccess(['id' => $id], 'Office bearer updated.');
+    }
+
+    protected function sanitizePreviousPositions($raw): array
+    {
+        if (is_string($raw)) {
+            $raw = json_decode($raw, true);
+        }
+        if (!is_array($raw)) {
+            return [];
+        }
+        $cleaned = [];
+        foreach ($raw as $pos) {
+            if (!is_array($pos)) {
+                continue;
+            }
+            $desig = trim((string)($pos['designation'] ?? ''));
+            $year = trim((string)($pos['year'] ?? ''));
+            if ($desig === '' && $year === '') {
+                continue;
+            }
+            $cleaned[] = [
+                'designation'     => $desig,
+                'year'            => $year,
+                'level'           => trim((string)($pos['level'] ?? 'State')) ?: 'State',
+                'section_heading' => trim((string)($pos['section_heading'] ?? '')),
+                'position'        => (isset($pos['position']) && is_numeric($pos['position']) && (int)$pos['position'] > 0) ? (int)$pos['position'] : 99,
+                'is_enabled'      => isset($pos['is_enabled']) ? (int)$pos['is_enabled'] : 1,
+            ];
+        }
+        return $cleaned;
     }
 
     public function deleteOfficeBearer(int $id): ResponseInterface

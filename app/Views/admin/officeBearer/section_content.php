@@ -13,6 +13,9 @@ if (count($content)) {
                     <thead>
                         <tr>
                             <th style="width: 46px; text-align: center;"><input type="checkbox" class="list-checkbox-all" title="Select all on this page"></th>
+                            <?php if ($section === 'former') { ?>
+                                <th style="width: 72px; text-align: center;">Order</th>
+                            <?php } ?>
                             <th>Leader Name</th>
                             <th>Role / Designation</th>
                             <?php if ($section === 'district') { ?>
@@ -44,6 +47,13 @@ if (count($content)) {
                                 <td style="width: 46px; text-align: center; vertical-align: middle;">
                                     <input type="checkbox" data-target="tbody" data-toggle="selectrow" class="list-checkbox modern-table-checkbox" name="ids[]" value="<?php echo (int)$row['id']; ?>">
                                 </td>
+                                <?php if ($section === 'former') { ?>
+                                    <td style="text-align: center; vertical-align: middle;">
+                                        <span class="badge" style="background: #0f766e; color: #fff; font-weight: 700; padding: 5px 9px;">
+                                            #<?php echo (int)($row['position'] ?? 0); ?>
+                                        </span>
+                                    </td>
+                                <?php } ?>
                                 <td>
                                     <div class="modern-avatar-group">
                                         <?php if (!empty($row['image'])) { ?>
@@ -78,14 +88,12 @@ if (count($content)) {
                                             <i class="fa fa-calendar-check-o"></i> <?php echo !empty($row['year']) ? html_escape($row['year']) : 'Previous Term'; ?>
                                         </div>
                                         <?php if (!empty($prevPos)) { ?>
-                                            <div style="font-size: 11px; color: #475569; margin-top: 2px;">
-                                                <?php
-                                                $histLabels = array_map(function ($p) {
-                                                    return trim(($p['designation'] ?? '') . (!empty($p['year']) ? ' (' . $p['year'] . ')' : ''));
-                                                }, array_slice($prevPos, 0, 2));
-                                                echo html_escape(implode(', ', array_filter($histLabels)));
-                                                if (count($prevPos) > 2) echo ' +' . (count($prevPos) - 2) . ' more';
+                                            <div style="font-size: 11px; color: #475569; margin-top: 3px; display: flex; flex-direction: column; gap: 2px;">
+                                                <?php foreach ($prevPos as $p):
+                                                    $pOrd = (isset($p['position']) && is_numeric($p['position'])) ? (' [Order #' . (int)$p['position'] . ']') : '';
                                                 ?>
+                                                    <span>&bull; <?php echo html_escape(trim(($p['designation'] ?? '') . (!empty($p['year']) ? ' (' . $p['year'] . ')' : '') . $pOrd)); ?></span>
+                                                <?php endforeach; ?>
                                             </div>
                                         <?php } ?>
                                     </td>

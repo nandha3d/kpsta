@@ -125,7 +125,7 @@ class MoreMenuScreen extends ConsumerWidget {
                     title: 'Official Forms',
                     malayalam: 'സാലറി ബിൽ, PF, ലീവ് & ക്ലെയിം ഫോമുകൾ',
                     tag: 'PDFs',
-                    onTap: () => context.go('/downloads'),
+                    onTap: () => context.go('/downloads?tab=forms'),
                   ),
                   _MenuItemData(
                     icon: Icons.volunteer_activism_outlined,
@@ -139,20 +139,20 @@ class MoreMenuScreen extends ConsumerWidget {
                     title: 'Academic Corner',
                     malayalam: 'LSS, USS മാതൃകാ ചോദ്യങ്ങൾ, ഹാൻഡ്ബുക്ക്',
                     tag: 'Study Aids',
-                    onTap: () => context.push('/services'),
+                    onTap: () => context.go('/downloads?tab=academic_corner'),
                   ),
                   _MenuItemData(
                     icon: Icons.terminal_outlined,
                     title: 'Software Tools & Calculators',
                     malayalam: 'സാലറി, ഇൻകം ടാക്സ് & സർവീസ് കാൽക്കുലേറ്ററുകൾ',
                     tag: 'Tools',
-                    onTap: () => context.go('/downloads'),
+                    onTap: () => context.go('/downloads?tab=softwares'),
                   ),
                   _MenuItemData(
                     icon: Icons.celebration_outlined,
                     title: 'School Melakal Manuals',
                     malayalam: 'കലോത്സവം, ശാസ്ത്രോത്സവം, കായികമേള ചട്ടങ്ങൾ',
-                    onTap: () => context.go('/downloads'),
+                    onTap: () => context.go('/downloads?tab=melakal'),
                   ),
                   _MenuItemData(
                     icon: Icons.menu_book_outlined,
@@ -225,7 +225,7 @@ class MoreMenuScreen extends ConsumerWidget {
                 icon: Icons.contact_support_rounded,
                 themeColor: const Color(0xFF0F766E),
                 glassBgColor: const Color(0xFFD4FAF1),
-                badgeText: '3 items',
+                badgeText: '4 items',
                 items: [
                   _MenuItemData(
                     icon: Icons.mail_outline_rounded,
@@ -233,6 +233,13 @@ class MoreMenuScreen extends ConsumerWidget {
                     malayalam: 'ബന്ധപ്പെടുക & സന്ദേശം അയക്കുക',
                     tag: 'Enquiry',
                     onTap: () => context.push('/contact'),
+                  ),
+                  _MenuItemData(
+                    icon: Icons.edit_note_rounded,
+                    title: 'Editorial Board',
+                    malayalam: 'പത്രാധിപ സമിതി · Adhyapaka Sabdham',
+                    tag: 'Magazine',
+                    onTap: () => context.push('/editorial-board'),
                   ),
                   _MenuItemData(
                     icon: Icons.admin_panel_settings_outlined,

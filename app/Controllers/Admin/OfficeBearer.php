@@ -220,10 +220,12 @@ class OfficeBearer extends AppController {
         $designations = $this->OfficeBearer_model->getDesignationsForSection($section);
 
         $roleDefaultDesigId = '';
-        $roleDefaultPos = 25;
+        $roleDefaultPos = ($section === 'former') ? '' : 25;
         if ($activeRole !== '' && isset($meta['roles'][$activeRole])) {
             $roleDef = $meta['roles'][$activeRole];
-            $roleDefaultPos = (int)$roleDef['position'];
+            if ($section !== 'former') {
+                $roleDefaultPos = (int)$roleDef['position'];
+            }
             foreach ($designations as $dId => $dLabel) {
                 if (strcasecmp($dLabel, $roleDef['label']) === 0) {
                     $roleDefaultDesigId = $dId;
@@ -238,6 +240,7 @@ class OfficeBearer extends AppController {
                 'section_heading' => $section === 'district' ? $activeDistrict : '',
                 'position'        => $roleDefaultPos,
                 'is_publish'      => 1,
+                'previous_positions' => [],
             ];
         } else {
             if (!isset($formValues['is_publish'])) {
@@ -249,6 +252,8 @@ class OfficeBearer extends AppController {
             }
         }
 
+        $allDesignations = $this->OfficeBearer_model->getAllDesignation();
+
         $data = [
             'section'            => $section,
             'sectionMeta'        => $meta,
@@ -257,6 +262,7 @@ class OfficeBearer extends AppController {
             'addUrl'             => base_url($meta['base_route'] . '/add'),
             'formValues'         => $formValues,
             'designation'        => ['' => '- - - SELECT ROLE / DESIGNATION - - -'] + $designations,
+            'allDesignations'    => $allDesignations,
             'districts'          => ['' => '- - - SELECT DISTRICT - - -'] + $this->getDistrictOptions(),
             'activeRole'         => $activeRole,
             'activeDistrict'     => $activeDistrict,
@@ -287,9 +293,9 @@ class OfficeBearer extends AppController {
         $desigRow = $this->OfficeBearer_model->getDesignationById($desigId);
 
         $position = $this->input->post('position');
-        if (!$position || !is_numeric($position)) {
-            $position = 25;
-            if ($desigRow) {
+        if ($position === null || $position === '' || !is_numeric($position) || (int)$position <= 0) {
+            $position = ($section === 'former') ? 99 : 25;
+            if ($section !== 'former' && $desigRow) {
                 $upperDesig = strtoupper(trim((string)$desigRow['name']));
                 foreach ($meta['roles'] as $r) {
                     if (in_array($upperDesig, $r['match'], true)) {
@@ -310,18 +316,41 @@ class OfficeBearer extends AppController {
         $isPublishRaw = $this->input->post('is_publish');
         $isPublish = ($isPublishRaw === null || $isPublishRaw === '') ? 1 : (int)$isPublishRaw;
 
+        $prevPositions = $this->input->post('previous_positions');
+        $cleanedPositions = [];
+        if (!empty($prevPositions) && is_array($prevPositions)) {
+            foreach ($prevPositions as $pos) {
+                $pDesig = isset($pos['designation']) ? trim((string)$pos['designation']) : '';
+                $pYear = isset($pos['year']) ? trim((string)$pos['year']) : '';
+                $pLevel = isset($pos['level']) && trim((string)$pos['level']) !== '' ? trim((string)$pos['level']) : 'State';
+                $pSec = isset($pos['section_heading']) ? trim((string)$pos['section_heading']) : '';
+                $pPos = (isset($pos['position']) && is_numeric($pos['position']) && (int)$pos['position'] > 0) ? (int)$pos['position'] : 99;
+                if ($pDesig !== '' || $pYear !== '') {
+                    $cleanedPositions[] = [
+                        'designation'     => $pDesig,
+                        'year'            => $pYear,
+                        'level'           => $pLevel,
+                        'section_heading' => $pSec,
+                        'position'        => $pPos,
+                        'is_enabled'      => isset($pos['is_enabled']) ? (int)$pos['is_enabled'] : 1,
+                    ];
+                }
+            }
+        }
+
         $formValues = [
-            'name'            => trim((string)$this->input->post('name')),
-            'designation'     => $desigId,
-            'level'           => $meta['level'],
-            'section_heading' => $sectionHeading,
-            'email'           => trim((string)$this->input->post('email')),
-            'phone'           => $this->input->post('phone') ? trim((string)$this->input->post('phone')) : NULL,
-            'is_publish'      => $isPublish,
-            'position'        => $position,
-            'year'            => trim((string)$this->input->post('year')),
-            'is_former'       => $meta['is_former'],
-            '_desig_allowed'  => isset($allowedDesigs[$desigId]),
+            'name'               => trim((string)$this->input->post('name')),
+            'designation'        => $desigId,
+            'level'              => $meta['level'],
+            'section_heading'    => $sectionHeading,
+            'email'              => trim((string)$this->input->post('email')),
+            'phone'              => $this->input->post('phone') ? trim((string)$this->input->post('phone')) : NULL,
+            'is_publish'         => $isPublish,
+            'position'           => $position,
+            'year'               => trim((string)$this->input->post('year')),
+            'is_former'          => $meta['is_former'],
+            'previous_positions' => $cleanedPositions,
+            '_desig_allowed'     => isset($allowedDesigs[$desigId]),
         ];
 
         return $formValues;

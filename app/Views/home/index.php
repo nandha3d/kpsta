@@ -117,7 +117,7 @@
       <div class="welcome-card">
         <h2>Welcome To KPSTA</h2>
         <p>KPSTA - Kerala Pradesh School Teachers Association is the largest and most prestigious organization of school teachers in Kerala. Various organizations representing school teachers at various levels in the state and formed over a long period of time since 1931 came under a single umbrella called 'Kerala Pradesh School Teachers Association'. These were formed with the aim of providing better services to the school teachers of the kerala state.</p>
-        <a href="<?php echo base_url('office_bearer'); ?>" class="btn-outline">History</a>
+        <a href="javascript:void(0);" class="btn-outline" onclick="return false;" aria-disabled="true">History</a>
       </div>
     </div>
   </section>

@@ -120,9 +120,13 @@ class FormerLeadersView extends ConsumerWidget {
                                       l['positions'] as List<dynamic>? ?? [];
                                   final posStr = positions.isNotEmpty
                                       ? positions
-                                          .map((p) =>
-                                              "${p['designation'] ?? ''} (${p['year'] ?? ''})")
-                                          .join(', ')
+                                          .map((p) {
+                                            final d = p['designation']?.toString().trim() ?? '';
+                                            final y = p['year']?.toString().trim() ?? '';
+                                            return y.isNotEmpty ? '$d ($y)' : d;
+                                          })
+                                          .where((s) => s.isNotEmpty)
+                                          .join('\n')
                                       : (l['designation']?.toString() ??
                                           'Former Leader');
 
@@ -134,9 +138,12 @@ class FormerLeadersView extends ConsumerWidget {
                                         designation: posStr,
                                         photoUrl: l['photo_url']?.toString(),
                                         phone: l['phone']?.toString(),
-                                        year: l['year']?.toString() ??
-                                            l['tenure']?.toString(),
+                                        year: positions.isNotEmpty
+                                            ? null
+                                            : (l['year']?.toString() ??
+                                                l['tenure']?.toString()),
                                         aspectRatio: 1.0,
+                                        roleMaxLines: 6,
                                       ),
                                     ),
                                   );

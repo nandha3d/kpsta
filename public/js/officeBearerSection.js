@@ -265,9 +265,10 @@ $('body').on('click', '#leaderSectionRoot .edit', function (e) {
 $('#modal').on('shown.bs.modal', function (e) {
     if ($(e.relatedTarget).data('id') === 'new') {
         var $form = $('#modal #save');
+        var secKey = $form.data('section') || $('#leaderSectionRoot').data('section') || 'state';
         var defDesig = $form.data('default-designation');
         var defDist = $form.data('default-district') || $('#leaderSectionRoot select[name="district-search"]').val() || '';
-        var defPos = $form.data('default-position') || 25;
+        var defPos = $form.data('default-position');
         $('#modal input[name="active_role"]').val($('#leaderSectionRoot').data('active-role') || '');
         $('#modal input[name="active_district"]').val($('#leaderSectionRoot select[name="district-search"]').val() || $('#leaderSectionRoot').data('active-district') || '');
         if (defDesig !== undefined && defDesig !== '') {
@@ -276,7 +277,14 @@ $('#modal').on('shown.bs.modal', function (e) {
         if (defDist !== '') {
             $('#section_district').val(String(defDist));
         }
-        $('#section_position').val(String(defPos));
+        if (secKey === 'former') {
+            $('#section_position').val('');
+            if (typeof window.resetSecPositions === 'function') {
+                window.resetSecPositions();
+            }
+        } else {
+            $('#section_position').val(String(defPos || 25));
+        }
         // Default Published = Yes
         var $yesRadio = $('#modal input[name="is_publish"][value="1"]');
         $yesRadio.prop('checked', true).closest('label').addClass('active');

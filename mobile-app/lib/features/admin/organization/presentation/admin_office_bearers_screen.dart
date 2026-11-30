@@ -233,6 +233,7 @@ class _AdminOfficeBearersScreenState
     required List<String> districts,
   }) async {
     final isEdit = existing != null;
+    final isFormer = widget.section == LeaderSectionType.former;
     final nameCtrl =
         TextEditingController(text: existing?['name']?.toString() ?? '');
     final phoneCtrl =
@@ -241,6 +242,46 @@ class _AdminOfficeBearersScreenState
         TextEditingController(text: existing?['email']?.toString() ?? '');
     final yearCtrl =
         TextEditingController(text: existing?['year']?.toString() ?? '');
+    final positionCtrl = TextEditingController(
+      text: existing?['position']?.toString() ?? '',
+    );
+
+    final rawPrev = existing?['previous_positions'];
+    final List<({
+      TextEditingController desig,
+      TextEditingController year,
+      TextEditingController pos,
+    })> extraPositions = [];
+    if (isFormer && rawPrev is List) {
+      for (final item in rawPrev) {
+        if (item is Map) {
+          final d = item['designation']?.toString().trim() ?? '';
+          final y = item['year']?.toString().trim() ?? '';
+          final p = item['position']?.toString().trim() ?? '';
+          if (d.isNotEmpty || y.isNotEmpty) {
+            extraPositions.add((
+              desig: TextEditingController(text: d),
+              year: TextEditingController(text: y),
+              pos: TextEditingController(text: p),
+            ));
+          }
+        }
+      }
+    }
+
+    final roleSuggestions = <String>{
+      ...roles
+          .map((r) => r['label']?.toString().trim() ?? '')
+          .where((s) => s.isNotEmpty),
+      'President',
+      'General Secretary',
+      'Treasurer',
+      'Working President',
+      'Senior Vice President',
+      'Vice President',
+      'Secretary',
+      'Executive Member',
+    }.toList();
 
     int? selectedDesigId = int.tryParse(existing?['designation_id']?.toString() ?? '');
     if (selectedDesigId == null || selectedDesigId == 0) {
@@ -422,11 +463,178 @@ class _AdminOfficeBearersScreenState
                         TextFormField(
                           controller: yearCtrl,
                           decoration: InputDecoration(
-                            labelText: widget.section == LeaderSectionType.former
+                            labelText: isFormer
                                 ? 'Term / Period (e.g. 2018-2021)'
                                 : 'Term / Year (Optional)',
                           ),
                         ),
+                        if (isFormer) ...[
+                          const SizedBox(height: 12),
+                          TextFormField(
+                            controller: positionCtrl,
+                            keyboardType: TextInputType.number,
+                            decoration: const InputDecoration(
+                              labelText: 'Order Position (Based on Year)',
+                              hintText: 'e.g. 1, 2, 3...',
+                              helperText:
+                                  'Controls display order in Former Leaders strictly by year (lowest number first)',
+                            ),
+                            validator: (val) {
+                              final t = val?.trim() ?? '';
+                              if (t.isEmpty) return null;
+                              final parsed = int.tryParse(t);
+                              if (parsed == null || parsed < 1) {
+                                return 'Enter a valid order number (1 or greater)';
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: 16),
+                          Row(
+                            children: [
+                              const Expanded(
+                                child: Text(
+                                  'Additional / Other Positions Held',
+                                  style: TextStyle(
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.primaryDark,
+                                  ),
+                                ),
+                              ),
+                              OutlinedButton.icon(
+                                icon: const Icon(Icons.add, size: 16),
+                                label: const Text('Add Position'),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: AppColors.primary,
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 10, vertical: 6),
+                                  textStyle: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                onPressed: () {
+                                  setSheetState(() {
+                                    extraPositions.add((
+                                      desig: TextEditingController(),
+                                      year: TextEditingController(),
+                                      pos: TextEditingController(),
+                                    ));
+                                  });
+                                },
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          if (extraPositions.isEmpty)
+                            const Text(
+                              'No additional positions added. Tap "Add Position" if this leader served in more than one role.',
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                color: AppColors.textMuted,
+                              ),
+                            ),
+                          ...List.generate(extraPositions.length, (idx) {
+                            final item = extraPositions[idx];
+                            return Container(
+                              margin: const EdgeInsets.only(top: 10),
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: AppColors.bgLight,
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(color: AppColors.border),
+                              ),
+                              child: Column(
+                                children: [
+                                  Row(
+                                    children: [
+                                      Text(
+                                        'Position #${idx + 2}',
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.primaryDark,
+                                        ),
+                                      ),
+                                      const Spacer(),
+                                      IconButton(
+                                        icon: const Icon(
+                                          Icons.delete_outline,
+                                          size: 18,
+                                          color: AppColors.error,
+                                        ),
+                                        padding: EdgeInsets.zero,
+                                        constraints: const BoxConstraints(),
+                                        tooltip: 'Remove position',
+                                        onPressed: () {
+                                          setSheetState(() {
+                                            final removed =
+                                                extraPositions.removeAt(idx);
+                                            removed.desig.dispose();
+                                            removed.year.dispose();
+                                            removed.pos.dispose();
+                                          });
+                                        },
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 8),
+                                  TextFormField(
+                                    controller: item.desig,
+                                    decoration: InputDecoration(
+                                      labelText: 'Designation / Role',
+                                      isDense: true,
+                                      suffixIcon: PopupMenuButton<String>(
+                                        icon: const Icon(
+                                            Icons.arrow_drop_down_rounded),
+                                        tooltip: 'Choose common role',
+                                        onSelected: (choice) {
+                                          setSheetState(
+                                              () => item.desig.text = choice);
+                                        },
+                                        itemBuilder: (_) => roleSuggestions
+                                            .map((r) => PopupMenuItem<String>(
+                                                  value: r,
+                                                  child: Text(r),
+                                                ))
+                                            .toList(),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        flex: 2,
+                                        child: TextFormField(
+                                          controller: item.year,
+                                          decoration: const InputDecoration(
+                                            labelText: 'Term / Year',
+                                            hintText: 'e.g. 2015-2018',
+                                            isDense: true,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: TextFormField(
+                                          controller: item.pos,
+                                          keyboardType: TextInputType.number,
+                                          decoration: const InputDecoration(
+                                            labelText: 'Order',
+                                            hintText: 'e.g. 2',
+                                            isDense: true,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            );
+                          }),
+                        ],
                         const SizedBox(height: 8),
                         SwitchListTile(
                           contentPadding: EdgeInsets.zero,
@@ -455,18 +663,42 @@ class _AdminOfficeBearersScreenState
                                           selectedDesigId,
                                       orElse: () => {'position': 25},
                                     )['position'];
-                                    final payload = {
+                                    final explicitPos =
+                                        int.tryParse(positionCtrl.text.trim());
+                                    final effectivePos = isFormer
+                                        ? (explicitPos != null && explicitPos > 0
+                                            ? explicitPos
+                                            : 99)
+                                        : (rolePos ?? 25);
+                                    final payload = <String, dynamic>{
                                       'section': widget.section.apiKey,
                                       'name': nameCtrl.text.trim(),
                                       'designation_id': selectedDesigId,
                                       'phone': phoneCtrl.text.trim(),
                                       'email': emailCtrl.text.trim(),
                                       'year': yearCtrl.text.trim(),
-                                      'position': rolePos ?? 25,
+                                      'position': effectivePos,
                                       'is_publish': isPublished,
                                       if (widget.section ==
                                           LeaderSectionType.district)
                                         'district': selectedDistrict,
+                                      if (isFormer)
+                                        'previous_positions': extraPositions
+                                            .map((item) => {
+                                                  'designation':
+                                                      item.desig.text.trim(),
+                                                  'year': item.year.text.trim(),
+                                                  'level': 'State',
+                                                  'position': int.tryParse(
+                                                          item.pos.text.trim()) ??
+                                                      effectivePos,
+                                                  'is_enabled': 1,
+                                                })
+                                            .where((m) =>
+                                                (m['designation'] as String)
+                                                    .isNotEmpty ||
+                                                (m['year'] as String).isNotEmpty)
+                                            .toList(),
                                     };
                                     if (isEdit) {
                                       final id = existing['id']?.toString() ?? '';
@@ -665,12 +897,34 @@ class _AdminOfficeBearersScreenState
                       final b = Map<String, dynamic>.from(bearers[idx] as Map);
                       final id = b['id']?.toString() ?? '';
                       final name = b['name']?.toString() ?? '';
+                      final isFormer =
+                          widget.section == LeaderSectionType.former;
+                      final posNum = b['position']?.toString() ?? '';
+                      final primaryRole = b['designation']?.toString() ?? '';
+                      final prevList = b['previous_positions'] as List<dynamic>? ??
+                          const [];
+                      final prevSummary = prevList
+                          .whereType<Map>()
+                          .map((p) {
+                            final d = p['designation']?.toString().trim() ?? '';
+                            final y = p['year']?.toString().trim() ?? '';
+                            if (d.isEmpty) return '';
+                            return y.isNotEmpty ? '$d ($y)' : d;
+                          })
+                          .where((s) => s.isNotEmpty)
+                          .toList();
+                      final displayDesignation = (isFormer && prevSummary.isNotEmpty)
+                          ? [
+                              if (primaryRole.isNotEmpty) primaryRole,
+                              ...prevSummary,
+                            ].join('\n')
+                          : primaryRole;
 
                       return Stack(
                         children: [
                           PersonCard(
                             name: name,
-                            designation: b['designation']?.toString() ?? '',
+                            designation: displayDesignation,
                             photoUrl: b['photo_url']?.toString(),
                             mobile: b['phone']?.toString() ??
                                 b['mobile']?.toString(),
@@ -684,6 +938,25 @@ class _AdminOfficeBearersScreenState
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
+                                if (isFormer && posNum.isNotEmpty)
+                                  Container(
+                                    margin: const EdgeInsets.only(right: 2),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 7, vertical: 3),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.primary
+                                          .withValues(alpha: 0.12),
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: Text(
+                                      '#$posNum',
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w800,
+                                        color: AppColors.primaryDark,
+                                      ),
+                                    ),
+                                  ),
                                 IconButton(
                                   icon: const Icon(Icons.edit_outlined,
                                       color: AppColors.primary, size: 20),

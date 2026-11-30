@@ -179,24 +179,37 @@ class Home extends PublicController {
                 continue;
             }
 
-            // Sort positions: latest period first (e.g. 2012-2015 before 2008-2010),
-            // and within same period, sort by rank order position (1 = highest / President, 2, 3...)
+            // Sort positions within a leader's card by explicit position order first,
+            // then latest year descending when positions are equal.
             usort($uniquePositions, function($a, $b) {
+                $posA = isset($a['position']) ? (int)$a['position'] : 99;
+                $posB = isset($b['position']) ? (int)$b['position'] : 99;
+                if ($posA !== $posB) {
+                    return $posA - $posB;
+                }
                 preg_match_all('/\b(19\d\d|20\d\d)\b/', $a['year'], $mA);
                 preg_match_all('/\b(19\d\d|20\d\d)\b/', $b['year'], $mB);
                 $yrA = !empty($mA[0]) ? (int)end($mA[0]) : 0;
                 $yrB = !empty($mB[0]) ? (int)end($mB[0]) : 0;
-                if ($yrA !== $yrB) {
-                    return $yrB - $yrA;
-                }
-                $posA = isset($a['position']) ? (int)$a['position'] : 25;
-                $posB = isset($b['position']) ? (int)$b['position'] : 25;
-                return $posA - $posB;
+                return $yrB - $yrA;
             });
 
+            $leader['sort_position'] = (isset($leader['position']) && is_numeric($leader['position']) && (int)$leader['position'] > 0)
+                ? (int)$leader['position']
+                : 9999;
             $leader['all_positions'] = $uniquePositions;
             $filteredLeaders[] = $leader;
         }
+
+        // Order Former Leaders strictly by their assigned year-based position order (not role hierarchy)
+        usort($filteredLeaders, function($a, $b) {
+            $pa = (int)($a['sort_position'] ?? 9999);
+            $pb = (int)($b['sort_position'] ?? 9999);
+            if ($pa !== $pb) {
+                return $pa - $pb;
+            }
+            return ((int)($a['id'] ?? 0)) - ((int)($b['id'] ?? 0));
+        });
 
         $content['former_leaders'] = $filteredLeaders;
         $this->load->view('header');

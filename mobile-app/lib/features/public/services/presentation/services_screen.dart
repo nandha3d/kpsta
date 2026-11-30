@@ -11,7 +11,10 @@ import '../../../auth/presentation/auth_providers.dart';
 final servicesListProvider =
     FutureProvider.autoDispose<List<dynamic>>((ref) async {
   final client = ref.watch(apiClientProvider);
-  final response = await client.get(ApiConstants.services);
+  final response = await client.get(
+    ApiConstants.services,
+    cacheDuration: const Duration(minutes: 5),
+  );
   return response['data'] as List<dynamic>? ?? [];
 });
 
@@ -20,11 +23,10 @@ class ServicesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final servicesAsync = ref.watch(servicesListProvider);
-
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppTopBar(
-        title: 'Service Corner',
+        title: 'Service Corner Hub',
         actions: [
           IconButton(
             icon: const Icon(Icons.menu_book_outlined),
@@ -33,99 +35,173 @@ class ServicesScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: servicesAsync.when(
-        loading: () => const Center(
-          child: CircularProgressIndicator(color: AppColors.primary),
-        ),
-        error: (err, stack) => ErrorState(
-          message: err.toString().replaceAll('ApiException: ', ''),
-          onRetry: () => ref.refresh(servicesListProvider),
-        ),
-        data: (services) {
-          if (services.isEmpty) {
-            return const EmptyState(
-              title: 'No services found',
-              icon: Icons.design_services_outlined,
-            );
-          }
+      body: const ServicesCategoryListView(),
+    );
+  }
+}
 
-          return RefreshIndicator(
-            color: AppColors.primary,
-            onRefresh: () async => ref.refresh(servicesListProvider),
-            child: ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: services.length,
-              itemBuilder: (ctx, idx) {
-                final s = services[idx];
-                final id = s['id']?.toString() ?? '';
-                final title = s['title']?.toString() ?? '';
-                final desc = s['description']?.toString() ?? '';
+/// Reusable Service Corner Hub category list used on ServicesScreen and DownloadsScreen.
+class ServicesCategoryListView extends ConsumerWidget {
+  final String searchQuery;
 
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 12),
+  const ServicesCategoryListView({
+    super.key,
+    this.searchQuery = '',
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final servicesAsync = ref.watch(servicesListProvider);
+
+    return servicesAsync.when(
+      loading: () => const Center(
+        child: CircularProgressIndicator(color: AppColors.primary),
+      ),
+      error: (err, stack) => ErrorState(
+        message: err.toString().replaceAll('ApiException: ', ''),
+        onRetry: () => ref.refresh(servicesListProvider),
+      ),
+      data: (rawServices) {
+        final q = searchQuery.trim().toLowerCase();
+        final services = q.isEmpty
+            ? rawServices
+            : rawServices.where((s) {
+                final title = (s['title']?.toString() ?? '').toLowerCase();
+                final desc = (s['description']?.toString() ?? '').toLowerCase();
+                return title.contains(q) || desc.contains(q);
+              }).toList();
+
+        if (services.isEmpty) {
+          return const EmptyState(
+            title: 'No service categories found',
+            message: 'Service corner guidelines and categories will appear here.',
+            icon: Icons.design_services_outlined,
+          );
+        }
+
+        return RefreshIndicator(
+          color: AppColors.primary,
+          onRefresh: () async => ref.refresh(servicesListProvider),
+          child: ListView.builder(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
+            itemCount: services.length + 1,
+            itemBuilder: (ctx, idx) {
+              if (idx == 0) {
+                return const Padding(
+                  padding: EdgeInsets.only(bottom: 14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Select Service Category',
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.primaryDark,
+                        ),
+                      ),
+                      SizedBox(height: 3),
+                      Text(
+                        'Choose a service topic below to view rules, guidelines, and related forms.',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }
+
+              final s = services[idx - 1];
+              final id = s['id']?.toString() ?? '';
+              final title = s['title']?.toString() ?? '';
+              final desc = s['description']?.toString() ?? '';
+
+              return Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF015E67), Color(0xFF017A85)],
+                  ),
+                  borderRadius: BorderRadius.circular(14),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF016D77).withValues(alpha: 0.22),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Material(
+                  color: Colors.transparent,
                   child: InkWell(
                     onTap: () => context.push('/services/$id'),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                     child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 18, vertical: 16),
+                      child: Row(
                         children: [
-                          Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  color: AppColors.primary.withOpacity(0.1),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: const Icon(
-                                  Icons.assignment_outlined,
-                                  color: AppColors.primary,
-                                  size: 22,
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Text(
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.16),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: const Icon(
+                              Icons.assignment_outlined,
+                              color: Colors.white,
+                              size: 22,
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
                                   title,
                                   style: const TextStyle(
-                                    fontSize: 16,
+                                    fontSize: 15.5,
                                     fontWeight: FontWeight.w700,
-                                    color: AppColors.textDark,
+                                    color: Colors.white,
                                   ),
                                 ),
-                              ),
-                              const Icon(
-                                Icons.arrow_forward_ios,
-                                size: 14,
-                                color: AppColors.textLight,
-                              ),
-                            ],
-                          ),
-                          if (desc.isNotEmpty) ...[
-                            const SizedBox(height: 10),
-                            Text(
-                              desc.replaceAll(RegExp(r'<[^>]*>'), '').trim(),
-                              style: const TextStyle(
-                                fontSize: 13,
-                                color: AppColors.textMuted,
-                                height: 1.4,
-                              ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
+                                if (desc.isNotEmpty) ...[
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    desc
+                                        .replaceAll(RegExp(r'<[^>]*>'), '')
+                                        .trim(),
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.white.withValues(alpha: 0.85),
+                                      height: 1.35,
+                                    ),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
+                              ],
                             ),
-                          ],
+                          ),
+                          const SizedBox(width: 8),
+                          const Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 20,
+                            color: Color(0xFFFFB284),
+                          ),
                         ],
                       ),
                     ),
                   ),
-                );
-              },
-            ),
-          );
-        },
-      ),
+                ),
+              );
+            },
+          ),
+        );
+      },
     );
   }
 }

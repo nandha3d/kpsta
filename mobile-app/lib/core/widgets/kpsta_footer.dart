@@ -95,7 +95,7 @@ class KpstaFooter extends StatelessWidget {
                           links: [
                             _FooterLinkItem('Official Forms', () => context.push('/downloads?tab=forms')),
                             _FooterLinkItem('Service Corner', () => context.push('/services')),
-                            _FooterLinkItem('Academic Corner', () => context.push('/services')),
+                            _FooterLinkItem('Academic Corner', () => context.push('/downloads?tab=academic_corner')),
                             _FooterLinkItem('Software Tools', () => context.push('/downloads?tab=softwares')),
                             _FooterLinkItem('School Melakal', () => context.push('/downloads?tab=melakal')),
                           ],
@@ -114,6 +114,7 @@ class KpstaFooter extends StatelessWidget {
                       _FooterLinkItem('Order & Circular', () => context.go('/circulars')),
                       _FooterLinkItem('News Window', () => context.push('/news')),
                       _FooterLinkItem('Photo Gallery', () => context.push('/gallery')),
+                      _FooterLinkItem('Editorial Board', () => context.push('/editorial-board')),
                       _FooterLinkItem('Online Links', () => context.push('/links/quick')),
                       _FooterLinkItem('Contact Us', () => context.push('/contact')),
                       _FooterLinkItem('Admin Login', () => context.push('/login')),

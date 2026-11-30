@@ -27,6 +27,7 @@ class ContactController extends BaseApiController
         ]) ?: [];
 
         $formattedLeaders = array_map(function ($l) {
+            $img = !empty($l['image']) ? $l['image'] : ($l['photo'] ?? '');
             return [
                 'id'          => (int)($l['id'] ?? 0),
                 'name'        => $l['name'] ?? '',
@@ -34,39 +35,53 @@ class ContactController extends BaseApiController
                 'phone'       => !empty($l['phone']) ? (string)$l['phone'] : null,
                 'email'       => $l['email'] ?? null,
                 'address'     => $l['address'] ?? null,
-                'photo_url'   => !empty($l['photo']) ? $this->formatFileUrl('uploads/office_bearer/' . $l['photo']) : null,
+                'photo_url'   => !empty($img) ? $this->formatFileUrl('uploads/office_bearer/' . $img) : null,
             ];
         }, $leaders);
 
         $editorialMembers = $ebModel->getAll([
             'isPublish' => true,
             'sort'      => 'position-asc',
-            'limit'     => 20,
+            'limit'     => 50,
         ]) ?: [];
 
         $formattedEditorial = array_map(function ($eb) {
+            $img = !empty($eb['image']) ? $eb['image'] : ($eb['photo'] ?? '');
             return [
                 'id'          => (int)($eb['id'] ?? 0),
                 'name'        => $eb['name'] ?? '',
                 'designation' => $eb['designation'] ?? '',
-                'phone'       => $eb['phone'] ?? null,
-                'email'       => $eb['email'] ?? null,
-                'photo_url'   => !empty($eb['photo']) ? $this->formatFileUrl('uploads/editorial_board/' . $eb['photo']) : null,
+                'phone'       => !empty($eb['phone']) ? (string)$eb['phone'] : null,
+                'email'       => !empty($eb['email']) ? (string)$eb['email'] : null,
+                'photo_url'   => !empty($img) ? $this->formatFileUrl('uploads/editorial_board/' . $img) : null,
             ];
         }, $editorialMembers);
 
         $headquarters = [
-            'organization_name' => 'Kerala Pradesh School Teachers Association (KPSTA)',
-            'address'           => 'State Committee Office, Teachers Bhavan, Thiruvananthapuram, Kerala, India',
-            'email'             => 'info@kpsta.org',
-            'phone'             => '+91 471 2345678',
-            'website'           => base_url(),
+            'organization_name' => 'Kerala Pradesh School Teachers\' Association (KPSTA)',
+            'recognition'       => 'Recognised as per GO.(MS) 269/63 dt. 29.04.1963 & Govt. Letter No. 556498/J3/2016 G.Edn. dt.10.06.2016',
+            'address'           => 'KPSTA BHAVAN, Chinmaya School Lane, Kunnumpuram, Trivandrum -1',
+            'email'             => 'kpsta.in@gmail.com',
+            'phone'             => '0471 - 2575797',
+            'website'           => 'https://www.kpsta.in',
+            'annex_offices'     => [
+                'KPSTA BHAVAN, Pulimoodu, Unni Lane, Tvm-1',
+                'KPSTA BHAVAN, DHARMALAYAM ROAD, OPP. Ayurveda College, Tvm-1',
+            ],
+            'centre_office'     => [
+                'name'    => 'Centre Office',
+                'address' => 'KPSTA Centre Office, Carrier Station Road, Kochi -16',
+                'phone'   => '0484 - 2375817',
+            ],
         ];
 
         return $this->respondSuccess([
-            'headquarters'     => $headquarters,
-            'state_leaders'    => $formattedLeaders,
-            'editorial_board'  => $formattedEditorial,
+            'address'         => $headquarters['address'],
+            'phone'           => $headquarters['phone'],
+            'email'           => $headquarters['email'],
+            'headquarters'    => $headquarters,
+            'state_leaders'   => $formattedLeaders,
+            'editorial_board' => $formattedEditorial,
         ], 'Contact information retrieved successfully.');
     }
 
@@ -80,18 +95,20 @@ class ContactController extends BaseApiController
 
         $name = trim((string)($json['name'] ?? ''));
         $email = trim((string)($json['email'] ?? ''));
+        $phone = trim((string)($json['phone'] ?? ''));
+        $subject = trim((string)($json['subject'] ?? ''));
         $address = trim((string)($json['address'] ?? ''));
-        $content = trim((string)($json['content'] ?? ''));
+        $content = trim((string)($json['content'] ?? $json['message'] ?? ''));
 
         $errors = [];
         if (empty($name)) {
             $errors['name'] = ['Name is required.'];
         }
-        if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $errors['email'] = ['A valid email address is required.'];
+        if (!empty($email) && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $errors['email'] = ['Please provide a valid email address.'];
         }
         if (empty($content)) {
-            $errors['content'] = ['Message content is required.'];
+            $errors['message'] = ['Message content is required.'];
         }
 
         if (!empty($errors)) {
@@ -100,9 +117,7 @@ class ContactController extends BaseApiController
 
         // Dispatch email notification if mailer is configured
         try {
-            $mailer = service('mailer');
-            // Log enquiry safely
-            log_message('info', "[ContactController] New inquiry from {$name} ({$email}): {$content}");
+            log_message('info', "[ContactController] New inquiry from {$name} ({$phone} / {$email}) [{$subject}]: {$content}");
         } catch (\Throwable $e) {
             log_message('error', '[ContactController] Mail error: ' . $e->getMessage());
         }

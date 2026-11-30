@@ -6,6 +6,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/app_top_bar.dart';
 import '../../../../core/widgets/error_state.dart';
 import '../../../auth/presentation/auth_providers.dart';
+import '../../organization/presentation/editorial_board_screen.dart';
 
 final contactInfoProvider =
     FutureProvider.autoDispose<Map<String, dynamic>>((ref) async {
@@ -116,10 +117,28 @@ class _ContactScreenState extends ConsumerState<ContactScreen> {
           onRetry: () => ref.refresh(contactInfoProvider),
         ),
         data: (contact) {
-          final address = contact['address']?.toString() ??
+          final hq = contact['headquarters'] is Map<String, dynamic>
+              ? contact['headquarters'] as Map<String, dynamic>
+              : (contact['headquarters'] is Map
+                  ? Map<String, dynamic>.from(contact['headquarters'] as Map)
+                  : <String, dynamic>{});
+          final address = (hq['address'] ?? contact['address'])?.toString() ??
               'KPSTA BHAVAN, Chinmaya School Lane, Kunnumpuram, Trivandrum -1';
-          final phone = contact['phone']?.toString() ?? '0471 - 2575797';
-          final email = contact['email']?.toString() ?? 'kpsta.in@gmail.com';
+          final phone =
+              (hq['phone'] ?? contact['phone'])?.toString() ?? '0471 - 2575797';
+          final email = (hq['email'] ?? contact['email'])?.toString() ??
+              'kpsta.in@gmail.com';
+          final recognition = hq['recognition']?.toString() ?? '';
+          final annexOffices = (hq['annex_offices'] as List<dynamic>? ?? const [])
+              .map((e) => e.toString())
+              .where((s) => s.isNotEmpty)
+              .toList();
+          final centreOfficeRaw = hq['centre_office'];
+          final centreOffice = centreOfficeRaw is Map
+              ? Map<String, dynamic>.from(centreOfficeRaw)
+              : null;
+          final editorialMembers =
+              contact['editorial_board'] as List<dynamic>? ?? const [];
 
           return SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 120),
@@ -138,13 +157,24 @@ class _ContactScreenState extends ConsumerState<ContactScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'State Headquarters',
+                        'State Committee Office',
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           color: AppColors.primaryDark,
                         ),
                       ),
+                      if (recognition.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          recognition,
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            color: AppColors.textMuted,
+                            height: 1.35,
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: 12),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -202,9 +232,108 @@ class _ContactScreenState extends ConsumerState<ContactScreen> {
                           ],
                         ),
                       ),
+                      if (annexOffices.isNotEmpty) ...[
+                        const SizedBox(height: 14),
+                        const Divider(height: 1),
+                        const SizedBox(height: 12),
+                        const Text(
+                          'Office Annexes',
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primaryDark,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        ...annexOffices.map(
+                          (annex) => Padding(
+                            padding: const EdgeInsets.only(bottom: 6),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Icon(Icons.apartment_outlined,
+                                    color: AppColors.primary, size: 17),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    annex,
+                                    style: const TextStyle(
+                                      fontSize: 12.5,
+                                      color: AppColors.text,
+                                      height: 1.35,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                      if (centreOffice != null &&
+                          (centreOffice['address']?.toString().isNotEmpty ??
+                              false)) ...[
+                        const SizedBox(height: 12),
+                        const Divider(height: 1),
+                        const SizedBox(height: 12),
+                        Text(
+                          centreOffice['name']?.toString() ?? 'Centre Office',
+                          style: const TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primaryDark,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Icon(Icons.location_city_outlined,
+                                color: AppColors.primary, size: 17),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                centreOffice['address'].toString(),
+                                style: const TextStyle(
+                                  fontSize: 12.5,
+                                  color: AppColors.text,
+                                  height: 1.35,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (centreOffice['phone']?.toString().isNotEmpty ??
+                            false) ...[
+                          const SizedBox(height: 6),
+                          InkWell(
+                            onTap: () =>
+                                _makeCall(centreOffice['phone'].toString()),
+                            child: Row(
+                              children: [
+                                const Icon(Icons.phone_outlined,
+                                    color: AppColors.green, size: 17),
+                                const SizedBox(width: 8),
+                                Text(
+                                  centreOffice['phone'].toString(),
+                                  style: const TextStyle(
+                                    fontSize: 12.5,
+                                    color: AppColors.green,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ],
                     ],
                   ),
                 ),
+
+                if (editorialMembers.isNotEmpty) ...[
+                  const SizedBox(height: 22),
+                  EditorialBoardSection(members: editorialMembers),
+                ],
 
                 const SizedBox(height: 28),
 
@@ -251,6 +380,14 @@ class _ContactScreenState extends ConsumerState<ContactScreen> {
                         keyboardType: TextInputType.emailAddress,
                         decoration:
                             const InputDecoration(hintText: 'Email Address'),
+                        validator: (v) {
+                          final val = v?.trim() ?? '';
+                          if (val.isEmpty) return null;
+                          if (!val.contains('@') || !val.contains('.')) {
+                            return 'Enter a valid email address';
+                          }
+                          return null;
+                        },
                       ),
                       const SizedBox(height: 12),
                       TextFormField(

@@ -583,6 +583,14 @@ class OfficeBearer_model extends Ci3Model {
                 break;
             case 'position-asc':
             default:
+                if (isset($param['is_former']) && (int)$param['is_former'] === 1) {
+                    // Former Leaders: ordered strictly by assigned year-based order position,
+                    // NOT grouped/sequenced by President -> Secretary -> Treasurer.
+                    $this->db->order_by('o.position', 'ASC');
+                    $this->db->order_by('o.id', 'ASC');
+                    break;
+                }
+
                 // Strict Category Designation Hierarchy:
                 // 1. President / General secretary / Treasurer
                 // 2. Senior Vice President / Associate General Secretary
@@ -752,7 +760,7 @@ class OfficeBearer_model extends Ci3Model {
             $formValues['previous_positions'] = json_encode(array_values($formValues['previous_positions']));
         }
 
-        if ($formValues['position'] <> 100) {
+        if (empty($formValues['is_former']) && isset($formValues['position']) && (int)$formValues['position'] <> 100) {
             $this->updatePosition($formValues);
         }
 

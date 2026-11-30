@@ -48,15 +48,17 @@ class DownloadController extends BaseApiController
         $typeId = $this->resolveDownloadType($typeParam);
 
         $page = max(1, (int)$this->request->getGet('page'));
-        $perPage = min(100, max(1, (int)($this->request->getGet('per_page') ?: 20)));
+        $rawLimit = $this->request->getGet('per_page') ?: $this->request->getGet('limit');
+        $perPage = min(100, max(1, (int)($rawLimit ?: 50)));
         $offset = ($page - 1) * $perPage;
+        $search = $this->request->getGet('search') ?: $this->request->getGet('q');
 
         $params = [
             'type'     => $typeId,
             'limit'    => $perPage,
             'offset'   => $offset,
             'category' => $this->request->getGet('category') ?: null,
-            'search'   => $this->request->getGet('search') ?: null,
+            'search'   => $search ?: null,
         ];
 
         $rawList = $downloadModel->getAll($params, true) ?: [];

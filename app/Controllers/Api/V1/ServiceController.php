@@ -45,19 +45,40 @@ class ServiceController extends BaseApiController
         $rules = $serviceModel->getRulesByServiceId($id) ?: [];
 
         $formattedRules = array_map(function ($r) {
+            $formLink = trim((string)($r['form_link'] ?? $r['file'] ?? ''));
+            $fileUrl = null;
+            if ($formLink !== '') {
+                if (stripos($formLink, 'http://') === 0 || stripos($formLink, 'https://') === 0) {
+                    $fileUrl = $formLink;
+                } else {
+                    $fileUrl = $this->formatFileUrl($formLink);
+                }
+            }
+            $ruleContent = $r['content'] ?? $r['description'] ?? '';
+
             return [
                 'id'          => (int)($r['id'] ?? 0),
+                'rule_number' => $r['rule_number'] ?? '',
                 'title'       => $r['title'] ?? '',
-                'description' => $r['description'] ?? '',
-                'file_url'    => !empty($r['file']) ? $this->formatFileUrl('uploads/service_rules/' . $r['file']) : null,
+                'content'     => $ruleContent,
+                'description' => $ruleContent,
+                'file_url'    => $fileUrl,
             ];
         }, $rules);
+
+        $serviceSummary = [
+            'id'          => (int)$service['id'],
+            'title'       => $service['title'] ?? '',
+            'description' => $service['description'] ?? '',
+            'icon'        => $service['icon'] ?? null,
+        ];
 
         $formatted = [
             'id'          => (int)$service['id'],
             'title'       => $service['title'] ?? '',
             'description' => $service['description'] ?? '',
             'icon'        => $service['icon'] ?? null,
+            'service'     => $serviceSummary,
             'rules'       => $formattedRules,
         ];
 

@@ -131,7 +131,7 @@ $addLabel = ($activeRole !== '' && isset($roles[$activeRole]))
                                 <label style="font-weight: 600; font-size: 12px; color: #555;">Sort By</label>
                                 <?php $sortVal = (string)($this->input->get('sort') ?: 'position-asc'); ?>
                                 <select name="sort-search" class="form-control filter-control">
-                                    <option value="position-asc" <?php echo $sortVal === 'position-asc' ? 'selected' : ''; ?>>Hierarchy Order</option>
+                                    <option value="position-asc" <?php echo $sortVal === 'position-asc' ? 'selected' : ''; ?>><?php echo $section === 'former' ? 'Order Position (by Year)' : 'Hierarchy Order'; ?></option>
                                     <option value="name-asc" <?php echo $sortVal === 'name-asc' ? 'selected' : ''; ?>>Name (A to Z)</option>
                                     <option value="name-desc" <?php echo $sortVal === 'name-desc' ? 'selected' : ''; ?>>Name (Z to A)</option>
                                     <option value="designation-asc" <?php echo $sortVal === 'designation-asc' ? 'selected' : ''; ?>>Role (A to Z)</option>

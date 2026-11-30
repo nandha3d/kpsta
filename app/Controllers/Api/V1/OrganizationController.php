@@ -3,6 +3,7 @@
 namespace App\Controllers\Api\V1;
 
 use App\Models\District_model;
+use App\Models\EditorialBoard_model;
 use App\Models\OfficeBearer_model;
 use App\Models\Settings_model;
 use CodeIgniter\HTTP\ResponseInterface;
@@ -141,19 +142,74 @@ class OrganizationController extends BaseApiController
             }
         }
 
-        // Format clean leader objects
-        $formatted = array_map(function ($ldr) {
-            return [
-                'id'          => (int)($ldr['id'] ?? 0),
-                'name'        => $ldr['name'] ?? '',
-                'photo_url'   => !empty($ldr['image']) ? $this->formatFileUrl('uploads/office_bearer/' . $ldr['image']) : (!empty($ldr['photo']) ? $this->formatFileUrl('uploads/office_bearer/' . $ldr['photo']) : null),
-                'phone'       => !empty($ldr['phone']) ? (string)$ldr['phone'] : null,
-                'email'       => $ldr['email'] ?? null,
-                'positions'   => $ldr['all_positions'] ?? [],
-            ];
-        }, $leaders);
+        // Deduplicate & sort positions per leader, then sort leaders by assigned order position
+        $filtered = [];
+        foreach ($leaders as $ldr) {
+            $seenPos = [];
+            $uniquePositions = [];
+            foreach (($ldr['all_positions'] ?? []) as $pos) {
+                if (isset($pos['is_enabled']) && ((int)$pos['is_enabled'] === 0 || $pos['is_enabled'] === false)) {
+                    continue;
+                }
+                $pDesig = trim((string)($pos['designation'] ?? ''));
+                $pYear = trim((string)($pos['year'] ?? ''));
+                $pLevel = trim((string)($pos['level'] ?? 'State'));
+                $pSec = trim((string)($pos['section_heading'] ?? ''));
+                $pPos = isset($pos['position']) && is_numeric($pos['position']) ? (int)$pos['position'] : 99;
+                if ($pDesig === '' && $pYear === '') {
+                    continue;
+                }
+                $fp = mb_strtolower("{$pDesig}|{$pYear}|{$pLevel}|{$pSec}");
+                if (!isset($seenPos[$fp])) {
+                    $seenPos[$fp] = true;
+                    $uniquePositions[] = [
+                        'designation'     => $pDesig,
+                        'year'            => $pYear,
+                        'level'           => $pLevel,
+                        'section_heading' => $pSec,
+                        'position'        => $pPos,
+                    ];
+                }
+            }
+            if (empty($uniquePositions)) {
+                continue;
+            }
+            usort($uniquePositions, function ($a, $b) {
+                $pa = (int)($a['position'] ?? 99);
+                $pb = (int)($b['position'] ?? 99);
+                if ($pa !== $pb) {
+                    return $pa - $pb;
+                }
+                preg_match_all('/\b(19\d\d|20\d\d)\b/', (string)$a['year'], $mA);
+                preg_match_all('/\b(19\d\d|20\d\d)\b/', (string)$b['year'], $mB);
+                $yrA = !empty($mA[0]) ? (int)end($mA[0]) : 0;
+                $yrB = !empty($mB[0]) ? (int)end($mB[0]) : 0;
+                return $yrB - $yrA;
+            });
 
-        return $this->respondSuccess($formatted, 'Former leaders retrieved successfully.');
+            $cardOrder = (isset($ldr['position']) && is_numeric($ldr['position']) && (int)$ldr['position'] > 0)
+                ? (int)$ldr['position']
+                : 9999;
+
+            $filtered[] = [
+                'id'        => (int)($ldr['id'] ?? 0),
+                'name'      => $ldr['name'] ?? '',
+                'photo_url' => !empty($ldr['image']) ? $this->formatFileUrl('uploads/office_bearer/' . $ldr['image']) : (!empty($ldr['photo']) ? $this->formatFileUrl('uploads/office_bearer/' . $ldr['photo']) : null),
+                'phone'     => !empty($ldr['phone']) ? (string)$ldr['phone'] : null,
+                'email'     => $ldr['email'] ?? null,
+                'position'  => $cardOrder,
+                'positions' => $uniquePositions,
+            ];
+        }
+
+        usort($filtered, function ($a, $b) {
+            if ($a['position'] !== $b['position']) {
+                return $a['position'] - $b['position'];
+            }
+            return $a['id'] - $b['id'];
+        });
+
+        return $this->respondSuccess($filtered, 'Former leaders retrieved successfully.');
     }
 
     /**
@@ -252,18 +308,23 @@ class OrganizationController extends BaseApiController
      */
     public function editorialBoard(): ResponseInterface
     {
-        $db = \Config\Database::connect();
-        $builder = $db->table('editorial_board');
-        $rows = $builder->where('status', 1)->orderBy('position', 'ASC')->get()->getResultArray() ?: [];
+        $ebModel = model(EditorialBoard_model::class);
+        $rows = $ebModel->getAll([
+            'isPublish' => true,
+            'sort'      => 'position-asc',
+            'limit'     => 50,
+        ]) ?: [];
 
         $items = array_map(function ($eb) {
+            $img = !empty($eb['image']) ? $eb['image'] : ($eb['photo'] ?? '');
             return [
                 'id'          => (int)($eb['id'] ?? 0),
                 'name'        => $eb['name'] ?? '',
                 'designation' => $eb['designation'] ?? '',
-                'phone'       => $eb['phone'] ?? null,
-                'email'       => $eb['email'] ?? null,
-                'photo_url'   => !empty($eb['photo']) ? $this->formatFileUrl('uploads/editorial_board/' . $eb['photo']) : null,
+                'phone'       => !empty($eb['phone']) ? (string)$eb['phone'] : null,
+                'email'       => !empty($eb['email']) ? (string)$eb['email'] : null,
+                'position'    => (int)($eb['position'] ?? 1000),
+                'photo_url'   => !empty($img) ? $this->formatFileUrl('uploads/editorial_board/' . $img) : null,
             ];
         }, $rows);
 

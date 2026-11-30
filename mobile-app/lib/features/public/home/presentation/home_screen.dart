@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import '../../../../core/widgets/app_network_image.dart';
 import '../../../../core/widgets/hero_carousel_slider.dart';
 import '../../../../core/constants/api_constants.dart';
@@ -513,7 +514,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         else
                           ...latestNews.take(3).map((item) {
                             final title = item['title']?.toString() ?? '';
-                            final date = (item['date'] ?? item['published_at'] ?? item['created_at'])?.toString() ?? '';
+                            final rawDate = (item['date'] ??
+                                        item['published_at'] ??
+                                        item['created_at'])
+                                    ?.toString() ??
+                                '';
+                            final parsedDate = rawDate.trim().isNotEmpty
+                                ? DateTime.tryParse(rawDate.trim())
+                                : null;
+                            final date = parsedDate != null
+                                ? DateFormat('dd MMM yyyy')
+                                    .format(parsedDate.toLocal())
+                                : rawDate.trim();
                             final id = item['id']?.toString() ?? '';
                             final imageUrl = (item['image_url'] ?? item['photo_url'])?.toString();
 

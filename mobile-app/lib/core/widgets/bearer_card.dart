@@ -12,6 +12,7 @@ class BearerCard extends StatelessWidget {
   final double? width;
   final double? photoHeight;
   final double aspectRatio;
+  final int roleMaxLines;
 
   const BearerCard({
     super.key,
@@ -23,6 +24,7 @@ class BearerCard extends StatelessWidget {
     this.width,
     this.photoHeight,
     this.aspectRatio = 1.0,
+    this.roleMaxLines = 2,
   });
 
   Future<void> _makeCall(String phoneNumber) async {
@@ -167,10 +169,10 @@ class BearerCard extends StatelessWidget {
               fontSize: 10,
               fontWeight: FontWeight.w500,
               color: Color(0xFF556068),
-              height: 1.15,
+              height: 1.2,
             ),
             textAlign: TextAlign.center,
-            maxLines: 2,
+            maxLines: roleMaxLines,
             overflow: TextOverflow.ellipsis,
           ),
 

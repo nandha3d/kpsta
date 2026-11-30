@@ -19,6 +19,7 @@ import '../features/public/gallery/presentation/reaction_gallery_screen.dart';
 import '../features/public/organization/presentation/organization_screen.dart';
 import '../features/public/organization/presentation/districts_screen.dart';
 import '../features/public/organization/presentation/former_leaders_screen.dart';
+import '../features/public/organization/presentation/editorial_board_screen.dart';
 import '../features/public/organization/presentation/chronicle_screen.dart';
 import '../features/public/services/presentation/services_screen.dart';
 import '../features/public/services/presentation/service_detail_screen.dart';
@@ -153,6 +154,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/organization/former-leaders',
         builder: (context, state) => const FormerLeadersScreen(),
+      ),
+      GoRoute(
+        path: '/editorial-board',
+        builder: (context, state) => const EditorialBoardScreen(),
       ),
       GoRoute(
         path: '/chronicle',

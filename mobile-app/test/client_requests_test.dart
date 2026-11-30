@@ -5,10 +5,13 @@ import 'package:kpsta_app/features/public/home/presentation/home_screen.dart';
 import 'package:kpsta_app/features/public/home/presentation/widgets/quick_menu_widget.dart';
 import 'package:kpsta_app/features/public/home/presentation/widgets/reaction_gallery_popup_dialog.dart';
 import 'package:kpsta_app/features/public/organization/presentation/chronicle_screen.dart';
+import 'package:kpsta_app/features/public/organization/presentation/editorial_board_screen.dart';
 import 'package:kpsta_app/features/public/organization/presentation/former_leaders_screen.dart';
 import 'package:kpsta_app/features/public/organization/presentation/organization_screen.dart';
 import 'package:kpsta_app/features/public/circulars/presentation/circulars_screen.dart';
+import 'package:kpsta_app/features/public/contact/presentation/contact_screen.dart';
 import 'package:kpsta_app/features/public/downloads/presentation/downloads_screen.dart';
+import 'package:kpsta_app/features/public/services/presentation/services_screen.dart';
 import 'package:kpsta_app/core/widgets/app_top_bar.dart';
 import 'package:kpsta_app/core/widgets/flag_background_wrapper.dart';
 import 'package:kpsta_app/core/widgets/modern_pill_tab_bar.dart';
@@ -59,6 +62,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 150));
 
     expect(find.text('Chronicle of KPSTA'), findsOneWidget);
+    expect(find.text('13 Nov 2026'), findsOneWidget);
     expect(find.text('Office Bearers'), findsNothing);
     expect(find.text('PK Aravindan'), findsOneWidget);
     expect(find.text('More Office Bearers'), findsOneWidget);
@@ -172,7 +176,7 @@ void main() {
     expect(find.text('Read News →'), findsOneWidget);
   });
 
-  testWidgets('DownloadsScreen renders ModernPillTabBar and switches categories smoothly', (tester) async {
+  testWidgets('DownloadsScreen renders ModernPillTabBar and Melakal festival category tabs', (tester) async {
     tester.view.physicalSize = const Size(420, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -180,8 +184,12 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          downloadCategoriesFamilyProvider('melakal').overrideWith((ref) async => [
+                {'id': 21, 'name': 'Kalolsavam'},
+                {'id': 22, 'name': 'Sasthrolsavam'},
+              ]),
           downloadListFamilyProvider(
-            const DownloadQueryParam(type: 'all', search: ''),
+            const DownloadQueryParam(type: 'softwares', search: ''),
           ).overrideWith((ref) async => []),
           downloadListFamilyProvider(
             const DownloadQueryParam(type: 'melakal', search: ''),
@@ -204,10 +212,171 @@ void main() {
 
     expect(find.byType(ModernPillTabBar), findsOneWidget);
     expect(find.text('Forms'), findsOneWidget);
+    expect(find.text('Service Corner'), findsOneWidget);
+    expect(find.text('Academic Corner'), findsOneWidget);
     expect(find.text('Software Tools'), findsOneWidget);
     expect(find.text('Melakal'), findsWidgets);
+    expect(find.text('Kalolsavam'), findsOneWidget);
+    expect(find.text('Sasthrolsavam'), findsOneWidget);
     expect(find.text('Memorandums'), findsNothing);
     expect(find.text('State Kalolsavam Manual'), findsOneWidget);
+  });
+
+  testWidgets('DownloadsScreen shows Select Category hubs for Forms and Academic Corner, plus Service Corner Hub', (tester) async {
+    tester.view.physicalSize = const Size(800, 1000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          downloadCategoriesFamilyProvider('forms').overrideWith((ref) async => [
+                {'id': 1, 'name': 'For New Appointment'},
+                {'id': 2, 'name': 'Group Insurance Scheme'},
+              ]),
+          downloadCategoriesFamilyProvider('academic_corner').overrideWith((ref) async => [
+                {'id': 31, 'name': 'Academic Calendar'},
+                {'id': 32, 'name': 'Education Policy'},
+              ]),
+          servicesListProvider.overrideWith((ref) async => [
+                {'id': 6, 'title': 'Teacher Transfer Guidelines'},
+              ]),
+        ],
+        child: const MaterialApp(
+          home: DownloadsScreen(initialTab: 'forms'),
+        ),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    expect(find.text('Select Category'), findsOneWidget);
+    expect(find.text('For New Appointment'), findsOneWidget);
+    expect(find.text('Group Insurance Scheme'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Service Corner'));
+    await tester.tap(find.text('Service Corner'));
+    await tester.pumpAndSettle();
+    expect(find.text('Teacher Transfer Guidelines'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Academic Corner'));
+    await tester.tap(find.text('Academic Corner'));
+    await tester.pumpAndSettle();
+    expect(find.text('Academic Calendar'), findsOneWidget);
+    expect(find.text('Education Policy'), findsOneWidget);
+  });
+
+  testWidgets('ContactScreen displays headquarters offices and Editorial Board members', (tester) async {
+    tester.view.physicalSize = const Size(420, 1200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    final mockMembers = [
+      {
+        'id': 1,
+        'name': 'K Abdul Majeed',
+        'designation': 'Chief Editor',
+        'phone': '9447100001',
+        'email': 'editor@kpsta.in',
+      },
+    ];
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          contactInfoProvider.overrideWith((ref) async => {
+                'address': 'KPSTA BHAVAN, Kunnumpuram, Trivandrum -1',
+                'phone': '0471 - 2575797',
+                'email': 'kpsta.in@gmail.com',
+                'headquarters': {
+                  'address': 'KPSTA BHAVAN, Kunnumpuram, Trivandrum -1',
+                  'phone': '0471 - 2575797',
+                  'email': 'kpsta.in@gmail.com',
+                  'annex_offices': ['KPSTA BHAVAN, Pulimoodu, Unni Lane, Tvm-1'],
+                  'centre_office': {
+                    'name': 'Centre Office',
+                    'address': 'KPSTA Centre Office, Carrier Station Road, Kochi -16',
+                    'phone': '0484 - 2375817',
+                  },
+                },
+                'editorial_board': mockMembers,
+              }),
+        ],
+        child: const MaterialApp(home: ContactScreen()),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    expect(find.text('State Committee Office'), findsOneWidget);
+    expect(find.text('Office Annexes'), findsOneWidget);
+    expect(find.text('Centre Office'), findsOneWidget);
+    expect(find.text('Editorial Board Members'), findsOneWidget);
+    expect(find.text('K Abdul Majeed'), findsOneWidget);
+  });
+
+  testWidgets('EditorialBoardScreen displays members from editorialBoardProvider', (tester) async {
+    tester.view.physicalSize = const Size(420, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    final mockMembers = [
+      {
+        'id': 1,
+        'name': 'K Abdul Majeed',
+        'designation': 'Chief Editor',
+        'phone': '9447100001',
+        'email': 'editor@kpsta.in',
+      },
+    ];
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          editorialBoardProvider.overrideWith((ref) async => mockMembers),
+        ],
+        child: const MaterialApp(home: EditorialBoardScreen()),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+    expect(find.text('Editorial Board'), findsAtLeastNWidgets(1));
+    expect(find.text('Editorial Board Members'), findsOneWidget);
+    expect(find.text('Chief Editor'), findsOneWidget);
+    expect(find.text('K Abdul Majeed'), findsOneWidget);
+  });
+
+  testWidgets('FormerLeadersView displays multiple positions cleanly in year order', (tester) async {
+    tester.view.physicalSize = const Size(420, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          formerLeadersProvider.overrideWith((ref) async => [
+                {
+                  'id': 10,
+                  'name': 'M Salahudeen',
+                  'designation': 'General Secretary',
+                  'year': '2016-2019',
+                  'position': 1,
+                  'positions': [
+                    {'designation': 'General Secretary', 'year': '2016-2019'},
+                    {'designation': 'President', 'year': '2019-2022'},
+                  ],
+                },
+              ]),
+        ],
+        child: const MaterialApp(home: FormerLeadersScreen()),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    expect(find.text('M Salahudeen'), findsOneWidget);
+    expect(find.textContaining('General Secretary (2016-2019)'), findsOneWidget);
+    expect(find.textContaining('President (2019-2022)'), findsOneWidget);
   });
 
   testWidgets('CircularsScreen unifies orders & circulars with Year, Month, and Label filters', (tester) async {
@@ -377,6 +546,7 @@ void main() {
     expect(find.text('Official Exam Results'), findsNothing);
     expect(find.text('KPSTA Teachers Welfare & Donation'), findsNothing);
     expect(find.text('Contact Us'), findsOneWidget);
+    expect(find.text('Editorial Board'), findsOneWidget);
     expect(find.text('Admin Login'), findsAtLeastNWidgets(1));
   });
 }
