@@ -492,7 +492,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                                 minimumSize: const Size(0, 34),
                               ),
-                              onPressed: () => context.go('/news'),
+                              onPressed: () => context.push('/news'),
                               child: const Text(
                                 'View All',
                                 style: TextStyle(

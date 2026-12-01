@@ -80,35 +80,37 @@ final routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
-      // Public Shell Route (Floating Navigation Bar: Home, Organization, Downloads, Circulars, More)
-      ShellRoute(
-        builder: (context, state, child) => AppShellPublic(child: child),
-        routes: [
-          GoRoute(
-            path: '/home',
-            builder: (context, state) => const HomeScreen(),
+      // Public Core Tabs (wrapped directly in AppShellPublic so pushing/popping
+      // works seamlessly from any page in the app with exact 1-level-back history)
+      GoRoute(
+        path: '/home',
+        builder: (context, state) => const AppShellPublic(child: HomeScreen()),
+      ),
+      GoRoute(
+        path: '/organization',
+        builder: (context, state) => AppShellPublic(
+          child: OrganizationScreen(
+            initialTab: state.uri.queryParameters['tab'],
           ),
-          GoRoute(
-            path: '/organization',
-            builder: (context, state) => OrganizationScreen(
-              initialTab: state.uri.queryParameters['tab'],
-            ),
+        ),
+      ),
+      GoRoute(
+        path: '/downloads',
+        builder: (context, state) => AppShellPublic(
+          child: DownloadsScreen(
+            initialTab: state.uri.queryParameters['tab'],
           ),
-          GoRoute(
-            path: '/downloads',
-            builder: (context, state) => DownloadsScreen(
-              initialTab: state.uri.queryParameters['tab'],
-            ),
-          ),
-          GoRoute(
-            path: '/circulars',
-            builder: (context, state) => const CircularsScreen(),
-          ),
-          GoRoute(
-            path: '/more',
-            builder: (context, state) => const MoreMenuScreen(),
-          ),
-        ],
+        ),
+      ),
+      GoRoute(
+        path: '/circulars',
+        builder: (context, state) =>
+            const AppShellPublic(child: CircularsScreen()),
+      ),
+      GoRoute(
+        path: '/more',
+        builder: (context, state) =>
+            const AppShellPublic(child: MoreMenuScreen()),
       ),
 
       // Public Detail / Dedicated Screens

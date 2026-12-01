@@ -43,7 +43,6 @@ class _NewsScreenState extends ConsumerState<NewsScreen> {
       backgroundColor: Colors.transparent,
       appBar: const AppTopBar(
         title: 'News & Announcements',
-        showBackButton: false,
       ),
       body: Column(
         children: [

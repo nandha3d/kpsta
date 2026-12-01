@@ -26,6 +26,8 @@ class MagicCurvedNavBar extends StatefulWidget {
 
 class _MagicCurvedNavBarState extends State<MagicCurvedNavBar>
     with SingleTickerProviderStateMixin {
+  static int _lastKnownIndex = 0;
+
   late AnimationController _animController;
   late Animation<double> _notchAnim;
   double _currentNotchRatio = 0.1; // (index + 0.5) / items.length
@@ -38,14 +40,20 @@ class _MagicCurvedNavBarState extends State<MagicCurvedNavBar>
       duration: const Duration(milliseconds: 200),
     );
 
-    final initialRatio = _getRatio(widget.selectedIndex);
-    _currentNotchRatio = initialRatio;
+    final startRatio = _getRatio(_lastKnownIndex);
+    final targetRatio = _getRatio(widget.selectedIndex);
+    _currentNotchRatio = startRatio;
+    _lastKnownIndex = widget.selectedIndex;
 
-    _notchAnim = Tween<double>(begin: initialRatio, end: initialRatio)
+    _notchAnim = Tween<double>(begin: startRatio, end: targetRatio)
         .animate(CurvedAnimation(
       parent: _animController,
       curve: Curves.easeInOutCubic,
     ));
+
+    if (startRatio != targetRatio) {
+      _animController.forward(from: 0.0);
+    }
   }
 
   double _getRatio(int index) {
@@ -57,6 +65,7 @@ class _MagicCurvedNavBarState extends State<MagicCurvedNavBar>
   void didUpdateWidget(covariant MagicCurvedNavBar oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.selectedIndex != widget.selectedIndex) {
+      _lastKnownIndex = widget.selectedIndex;
       final newRatio = _getRatio(widget.selectedIndex);
       _notchAnim = Tween<double>(
         begin: _currentNotchRatio,

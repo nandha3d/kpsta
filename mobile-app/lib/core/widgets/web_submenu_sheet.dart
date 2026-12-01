@@ -136,7 +136,7 @@ class WebSubmenuSheet extends StatelessWidget {
           color: const Color(0xFF016D77),
           onTap: () {
             Navigator.of(context).pop();
-            context.go('/downloads');
+            context.push('/downloads?tab=forms');
           },
         ),
         _buildSubmenuRow(
@@ -158,7 +158,7 @@ class WebSubmenuSheet extends StatelessWidget {
           color: const Color(0xFF4F46E5),
           onTap: () {
             Navigator.of(context).pop();
-            context.push('/services');
+            context.push('/downloads?tab=academic_corner');
           },
         ),
         _buildSubmenuRow(
@@ -169,7 +169,7 @@ class WebSubmenuSheet extends StatelessWidget {
           color: const Color(0xFF2563EB),
           onTap: () {
             Navigator.of(context).pop();
-            context.go('/downloads');
+            context.push('/downloads?tab=softwares');
           },
         ),
         _buildSubmenuRow(
@@ -180,7 +180,7 @@ class WebSubmenuSheet extends StatelessWidget {
           color: const Color(0xFFD97706),
           onTap: () {
             Navigator.of(context).pop();
-            context.go('/downloads');
+            context.push('/downloads?tab=melakal');
           },
         ),
       ];
@@ -293,7 +293,7 @@ class WebSubmenuSheet extends StatelessWidget {
         color: const Color(0xFF016D77),
         onTap: () {
           Navigator.of(context).pop();
-          context.go('/circulars');
+          context.push('/circulars');
         },
       ),
 
@@ -307,7 +307,7 @@ class WebSubmenuSheet extends StatelessWidget {
         color: const Color(0xFF0D9488),
         onTap: () {
           Navigator.of(context).pop();
-          context.go('/downloads');
+          context.push('/downloads?tab=forms');
         },
       ),
       _buildSubmenuRow(
@@ -329,7 +329,7 @@ class WebSubmenuSheet extends StatelessWidget {
         color: const Color(0xFF4F46E5),
         onTap: () {
           Navigator.of(context).pop();
-          context.push('/services');
+          context.push('/downloads?tab=academic_corner');
         },
       ),
       _buildSubmenuRow(
@@ -340,7 +340,7 @@ class WebSubmenuSheet extends StatelessWidget {
         color: const Color(0xFF2563EB),
         onTap: () {
           Navigator.of(context).pop();
-          context.go('/downloads');
+          context.push('/downloads?tab=softwares');
         },
       ),
 

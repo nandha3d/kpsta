@@ -43,30 +43,17 @@ class _AppShellPublicState extends State<AppShellPublic> {
         context.go('/home');
         break;
       case 1:
-        context.go('/organization');
+        context.push('/organization');
         break;
       case 2:
-        context.go('/downloads');
+        context.push('/downloads');
         break;
       case 3:
-        context.go('/circulars');
+        context.push('/circulars');
         break;
       case 4:
-        context.go('/more');
+        context.push('/more');
         break;
-    }
-  }
-
-  void _handleHorizontalSwipe(DragEndDetails details, BuildContext context) {
-    final velocity = details.primaryVelocity;
-    if (velocity == null || velocity.abs() < 280) return;
-
-    final currentIndex = _calculateSelectedIndex(context);
-
-    if (velocity < -280 && currentIndex < 4) {
-      _onItemTapped(currentIndex + 1, context);
-    } else if (velocity > 280 && currentIndex > 0) {
-      _onItemTapped(currentIndex - 1, context);
     }
   }
 
@@ -74,14 +61,24 @@ class _AppShellPublicState extends State<AppShellPublic> {
   Widget build(BuildContext context) {
     final selectedIndex = _calculateSelectedIndex(context);
     final location = GoRouterState.of(context).uri.toString();
+    final isAtHome = location == '/' || location.startsWith('/home');
+    final hasHistory = (GoRouter.maybeOf(context)?.canPop() ?? false) ||
+        Navigator.of(context).canPop();
 
-    return Scaffold(
-      extendBody: true,
-      backgroundColor: Colors.transparent,
-      body: KeyedSubtree(
-        key: ValueKey<String>(location),
-        child: widget.child,
-      ),
+    // Never block Navigator pop when routes exist underneath (one level back per page).
+    // If on a non-Home screen with no stack below it, Back still ends at /home.
+    // On /home with empty stack, canPop is true so Back exits the application cleanly.
+    return PopScope(
+      canPop: isAtHome || hasHistory,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !isAtHome && !hasHistory) {
+          context.go('/home');
+        }
+      },
+      child: Scaffold(
+        extendBody: true,
+        backgroundColor: Colors.transparent,
+        body: widget.child,
       bottomNavigationBar: SafeArea(
         top: false,
         child: Padding(
@@ -121,6 +118,7 @@ class _AppShellPublicState extends State<AppShellPublic> {
           ),
         ),
       ),
+    ),
     );
   }
 }

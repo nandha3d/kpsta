@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import '../constants/app_colors.dart';
 
 /// Top bar with KPSTA branding, back button or menu, flag badge, and tricolor accent
@@ -26,7 +27,8 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final canPop = Navigator.of(context).canPop();
+    final routerCanPop = GoRouter.maybeOf(context)?.canPop() ?? false;
+    final canPop = routerCanPop || Navigator.of(context).canPop();
 
     return AppBar(
       backgroundColor: AppColors.primaryDark,
@@ -37,7 +39,15 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
           (showBackButton && canPop
               ? IconButton(
                   icon: const Icon(Icons.arrow_back_ios_new, size: 20),
-                  onPressed: () => Navigator.of(context).pop(),
+                  onPressed: () async {
+                    final popped = await Navigator.of(context).maybePop();
+                    if (!popped && context.mounted) {
+                      final router = GoRouter.maybeOf(context);
+                      if (router != null && router.canPop()) {
+                        router.pop();
+                      }
+                    }
+                  },
                 )
               : (showFlag && (actions == null || actions!.isEmpty)
                   ? const SizedBox(width: 54) // Balances right flag for title centering

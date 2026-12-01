@@ -183,7 +183,7 @@ class ChronicleScreen extends ConsumerWidget {
               description:
                   'Built from the grassroots through School & Branch Units, Sub-District & Education District Committees, 14 Revenue District Committees, and the elected State Committee.',
               actionLabel: 'Explore Organization & Districts →',
-              onTap: () => context.go('/organization'),
+              onTap: () => context.push('/organization'),
             ),
 
             const SizedBox(height: 20),

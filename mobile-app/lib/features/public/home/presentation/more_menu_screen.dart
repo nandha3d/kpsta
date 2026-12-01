@@ -27,7 +27,6 @@ class MoreMenuScreen extends ConsumerWidget {
       backgroundColor: Colors.transparent,
       appBar: const AppTopBar(
         title: 'KPSTA Navigation & Menus',
-        showBackButton: false,
       ),
       body: Stack(
         children: [
@@ -75,7 +74,7 @@ class MoreMenuScreen extends ConsumerWidget {
                     icon: Icons.assignment_outlined,
                     title: 'Memorandums Submitted',
                     malayalam: 'സർക്കാരിന് സമർപ്പിച്ച നിവേദനങ്ങൾ',
-                    onTap: () => context.push('/home'),
+                    onTap: () => context.push('/organization?tab=memorandums'),
                   ),
                   _MenuItemData(
                     icon: Icons.campaign_outlined,
@@ -103,7 +102,7 @@ class MoreMenuScreen extends ConsumerWidget {
                     title: 'Official Orders & Circulars',
                     malayalam: 'General Education, HSE & VHSE ഉത്തരവുകൾ',
                     tag: 'Latest Orders',
-                    onTap: () => context.go('/circulars'),
+                    onTap: () => context.push('/circulars'),
                   ),
                 ],
               ),
@@ -125,7 +124,7 @@ class MoreMenuScreen extends ConsumerWidget {
                     title: 'Official Forms',
                     malayalam: 'സാലറി ബിൽ, PF, ലീവ് & ക്ലെയിം ഫോമുകൾ',
                     tag: 'PDFs',
-                    onTap: () => context.go('/downloads?tab=forms'),
+                    onTap: () => context.push('/downloads?tab=forms'),
                   ),
                   _MenuItemData(
                     icon: Icons.volunteer_activism_outlined,
@@ -139,20 +138,20 @@ class MoreMenuScreen extends ConsumerWidget {
                     title: 'Academic Corner',
                     malayalam: 'LSS, USS മാതൃകാ ചോദ്യങ്ങൾ, ഹാൻഡ്ബുക്ക്',
                     tag: 'Study Aids',
-                    onTap: () => context.go('/downloads?tab=academic_corner'),
+                    onTap: () => context.push('/downloads?tab=academic_corner'),
                   ),
                   _MenuItemData(
                     icon: Icons.terminal_outlined,
                     title: 'Software Tools & Calculators',
                     malayalam: 'സാലറി, ഇൻകം ടാക്സ് & സർവീസ് കാൽക്കുലേറ്ററുകൾ',
                     tag: 'Tools',
-                    onTap: () => context.go('/downloads?tab=softwares'),
+                    onTap: () => context.push('/downloads?tab=softwares'),
                   ),
                   _MenuItemData(
                     icon: Icons.celebration_outlined,
                     title: 'School Melakal Manuals',
                     malayalam: 'കലോത്സവം, ശാസ്ത്രോത്സവം, കായികമേള ചട്ടങ്ങൾ',
-                    onTap: () => context.go('/downloads?tab=melakal'),
+                    onTap: () => context.push('/downloads?tab=melakal'),
                   ),
                   _MenuItemData(
                     icon: Icons.menu_book_outlined,

@@ -86,7 +86,6 @@ class _OrganizationScreenState extends ConsumerState<OrganizationScreen>
       backgroundColor: Colors.transparent,
       appBar: AppTopBar(
         title: 'KPSTA Organization',
-        showBackButton: false,
         bottom: ModernPillTabBar(
           controller: _tabController,
           tabs: const [

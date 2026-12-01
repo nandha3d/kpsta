@@ -34,7 +34,7 @@ class ViewAllCircularsBanner extends StatelessWidget {
         child: InkWell(
           onTap: () {
             HapticFeedback.lightImpact();
-            context.go('/circulars');
+            context.push('/circulars');
           },
           borderRadius: BorderRadius.circular(16),
           child: Padding(

@@ -587,7 +587,6 @@ class _CircularsScreenState extends ConsumerState<CircularsScreen> {
       backgroundColor: Colors.transparent,
       appBar: const AppTopBar(
         title: 'Orders & Circulars',
-        showBackButton: false,
       ),
       body: Column(
         children: [

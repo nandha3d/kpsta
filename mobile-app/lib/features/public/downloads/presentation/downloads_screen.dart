@@ -80,6 +80,7 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController;
   String _searchQuery = '';
+  int _activeTabIndex = 0;
 
   static const List<Map<String, dynamic>> downloadTypes = [
     {'id': 'forms', 'label': 'Forms', 'icon': Icons.file_copy_outlined},
@@ -103,14 +104,22 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen>
     return idx >= 0 ? idx : 0;
   }
 
+  void _handleTabChange() {
+    if (_activeTabIndex != _tabController.index && mounted) {
+      setState(() => _activeTabIndex = _tabController.index);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
+    _activeTabIndex = _resolveTabIndex(widget.initialTab);
     _tabController = TabController(
       length: downloadTypes.length,
-      initialIndex: _resolveTabIndex(widget.initialTab),
+      initialIndex: _activeTabIndex,
       vsync: this,
     );
+    _tabController.addListener(_handleTabChange);
   }
 
   @override
@@ -126,6 +135,7 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen>
 
   @override
   void dispose() {
+    _tabController.removeListener(_handleTabChange);
     _tabController.dispose();
     super.dispose();
   }
@@ -136,7 +146,6 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen>
       backgroundColor: Colors.transparent,
       appBar: AppTopBar(
         title: 'Downloads & Resources',
-        showBackButton: false,
         bottom: ModernPillTabBar(
           controller: _tabController,
           tabs: downloadTypes
@@ -161,16 +170,17 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen>
             child: TabBarView(
               controller: _tabController,
               physics: const BouncingScrollPhysics(),
-              children: downloadTypes.map((t) {
-                final typeId = t['id'] as String;
+              children: List.generate(downloadTypes.length, (idx) {
+                final typeId = downloadTypes[idx]['id'] as String;
                 if (typeId == 'service_corner') {
                   return ServicesCategoryListView(searchQuery: _searchQuery);
                 }
                 return DownloadCategoryListView(
                   type: typeId,
                   searchQuery: _searchQuery,
+                  isActiveTab: _activeTabIndex == idx,
                 );
-              }).toList(),
+              }),
             ),
           ),
         ],
@@ -182,11 +192,13 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen>
 class DownloadCategoryListView extends ConsumerStatefulWidget {
   final String type;
   final String searchQuery;
+  final bool isActiveTab;
 
   const DownloadCategoryListView({
     super.key,
     required this.type,
     required this.searchQuery,
+    this.isActiveTab = true,
   });
 
   @override
@@ -242,63 +254,78 @@ class _DownloadCategoryListViewState
       categoryId: _selectedCategoryId,
     );
     final downloadsAsync = ref.watch(downloadListFamilyProvider(param));
+    final shouldInterceptBack = _isCardHubType &&
+        widget.isActiveTab &&
+        (_selectedCategoryId != null || _showAllItems);
 
-    return Column(
-      children: [
-        // Category Navigation Header / Filter Bar
-        if (_isCardHubType && categories.isNotEmpty)
-          _buildSelectedCategoryBar(categories)
-        else if (_isChipTabType && categories.isNotEmpty)
-          _buildFestivalCategoryTabs(categories),
+    return PopScope(
+      canPop: !shouldInterceptBack,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && shouldInterceptBack) {
+          setState(() {
+            _selectedCategoryId = null;
+            _selectedCategoryName = null;
+            _showAllItems = false;
+          });
+        }
+      },
+      child: Column(
+        children: [
+          // Category Navigation Header / Filter Bar
+          if (_isCardHubType && categories.isNotEmpty)
+            _buildSelectedCategoryBar(categories)
+          else if (_isChipTabType && categories.isNotEmpty)
+            _buildFestivalCategoryTabs(categories),
 
-        Expanded(
-          child: downloadsAsync.when(
-            loading: () => const Center(
-              child: CircularProgressIndicator(color: AppColors.primary),
-            ),
-            error: (err, stack) => ErrorState(
-              message: err.toString().replaceAll('ApiException: ', ''),
-              onRetry: () => ref.refresh(downloadListFamilyProvider(param)),
-            ),
-            data: (items) {
-              if (items.isEmpty) {
-                return const EmptyState(
-                  title: 'No documents found',
-                  message: 'No files uploaded under this category yet.',
-                  icon: Icons.file_download_off_outlined,
-                );
-              }
+          Expanded(
+            child: downloadsAsync.when(
+              loading: () => const Center(
+                child: CircularProgressIndicator(color: AppColors.primary),
+              ),
+              error: (err, stack) => ErrorState(
+                message: err.toString().replaceAll('ApiException: ', ''),
+                onRetry: () => ref.refresh(downloadListFamilyProvider(param)),
+              ),
+              data: (items) {
+                if (items.isEmpty) {
+                  return const EmptyState(
+                    title: 'No documents found',
+                    message: 'No files uploaded under this category yet.',
+                    icon: Icons.file_download_off_outlined,
+                  );
+                }
 
-              return RefreshIndicator(
-                color: AppColors.primary,
-                onRefresh: () async {
-                  if (_supportsCategories) {
-                    ref.invalidate(
-                        downloadCategoriesFamilyProvider(widget.type));
-                  }
-                  ref.invalidate(downloadListFamilyProvider(param));
-                },
-                child: ListView.builder(
-                  padding: const EdgeInsets.only(top: 4, bottom: 120),
-                  itemCount: items.length,
-                  itemBuilder: (ctx, idx) {
-                    final item = items[idx];
-                    return DocumentRow(
-                      title: item['title']?.toString() ?? '',
-                      date: (item['date'] ?? item['created_date'])?.toString(),
-                      category: (item['category_name'] ??
-                              item['category'] ??
-                              item['type'])
-                          ?.toString(),
-                      fileUrl: item['file_url']?.toString(),
-                    );
+                return RefreshIndicator(
+                  color: AppColors.primary,
+                  onRefresh: () async {
+                    if (_supportsCategories) {
+                      ref.invalidate(
+                          downloadCategoriesFamilyProvider(widget.type));
+                    }
+                    ref.invalidate(downloadListFamilyProvider(param));
                   },
-                ),
-              );
-            },
+                  child: ListView.builder(
+                    padding: const EdgeInsets.only(top: 4, bottom: 120),
+                    itemCount: items.length,
+                    itemBuilder: (ctx, idx) {
+                      final item = items[idx];
+                      return DocumentRow(
+                        title: item['title']?.toString() ?? '',
+                        date: (item['date'] ?? item['created_date'])?.toString(),
+                        category: (item['category_name'] ??
+                                item['category'] ??
+                                item['type'])
+                            ?.toString(),
+                        fileUrl: item['file_url']?.toString(),
+                      );
+                    },
+                  ),
+                );
+              },
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
