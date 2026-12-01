@@ -13,6 +13,8 @@ class BearerCard extends StatelessWidget {
   final double? photoHeight;
   final double aspectRatio;
   final int roleMaxLines;
+  final double roleFontSize;
+  final bool allowRoleWrap;
 
   const BearerCard({
     super.key,
@@ -25,6 +27,8 @@ class BearerCard extends StatelessWidget {
     this.photoHeight,
     this.aspectRatio = 1.0,
     this.roleMaxLines = 2,
+    this.roleFontSize = 10,
+    this.allowRoleWrap = false,
   });
 
   Future<void> _makeCall(String phoneNumber) async {
@@ -165,15 +169,19 @@ class BearerCard extends StatelessWidget {
           // Leader Role
           Text(
             displayRole,
-            style: const TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w500,
-              color: Color(0xFF556068),
-              height: 1.2,
+            style: TextStyle(
+              fontSize: roleFontSize,
+              fontWeight: allowRoleWrap ? FontWeight.w600 : FontWeight.w500,
+              color: allowRoleWrap
+                  ? const Color(0xFF334155)
+                  : const Color(0xFF556068),
+              height: 1.3,
             ),
             textAlign: TextAlign.center,
-            maxLines: roleMaxLines,
-            overflow: TextOverflow.ellipsis,
+            softWrap: true,
+            maxLines: allowRoleWrap ? null : roleMaxLines,
+            overflow:
+                allowRoleWrap ? TextOverflow.visible : TextOverflow.ellipsis,
           ),
 
           // Phone Call Action

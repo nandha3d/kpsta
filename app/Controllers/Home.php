@@ -224,8 +224,14 @@ class Home extends PublicController {
     }
 
     public function membership_magazine() {
+        $this->load->model('AdayapakaSabham_model');
+        $content['magazines'] = $this->AdayapakaSabham_model->getAll([
+            'isPublish' => TRUE,
+            'limit'     => 200,
+            'offset'    => 0,
+        ]) ?: [];
         $this->load->view('header');
-        $this->load->view('home/membership_magazine');
+        $this->load->view('home/membership_magazine', $content);
         $this->load->view('footer');
     }
 

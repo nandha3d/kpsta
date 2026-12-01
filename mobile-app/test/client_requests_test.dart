@@ -11,7 +11,9 @@ import 'package:kpsta_app/features/public/organization/presentation/organization
 import 'package:kpsta_app/features/public/circulars/presentation/circulars_screen.dart';
 import 'package:kpsta_app/features/public/contact/presentation/contact_screen.dart';
 import 'package:kpsta_app/features/public/downloads/presentation/downloads_screen.dart';
+import 'package:kpsta_app/features/public/services/presentation/adayapaka_screen.dart';
 import 'package:kpsta_app/features/public/services/presentation/services_screen.dart';
+import 'package:kpsta_app/core/widgets/whatsapp_share_button.dart';
 import 'package:kpsta_app/core/widgets/app_top_bar.dart';
 import 'package:kpsta_app/core/widgets/flag_background_wrapper.dart';
 import 'package:kpsta_app/core/widgets/modern_pill_tab_bar.dart';
@@ -63,6 +65,7 @@ void main() {
 
     expect(find.text('Chronicle of KPSTA'), findsOneWidget);
     expect(find.text('13 Nov 2026'), findsOneWidget);
+    expect(find.byType(WhatsAppShareButton), findsWidgets);
     expect(find.text('Office Bearers'), findsNothing);
     expect(find.text('PK Aravindan'), findsOneWidget);
     expect(find.text('More Office Bearers'), findsOneWidget);
@@ -377,6 +380,50 @@ void main() {
     expect(find.text('M Salahudeen'), findsOneWidget);
     expect(find.textContaining('General Secretary (2016-2019)'), findsOneWidget);
     expect(find.textContaining('President (2019-2022)'), findsOneWidget);
+
+    await tester.tap(find.text('M Salahudeen'));
+    await tester.pumpAndSettle();
+    expect(find.text('Positions Held'), findsOneWidget);
+    expect(find.text('1. General Secretary (2016-2019)'), findsOneWidget);
+    expect(find.text('2. President (2019-2022)'), findsOneWidget);
+  });
+
+  testWidgets('AdayapakaScreen displays monthly magazine cover pages on a single page with WhatsApp share', (tester) async {
+    tester.view.physicalSize = const Size(420, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          adayapakaListProvider.overrideWith((ref) async => [
+                {
+                  'id': 1,
+                  'title': 'November 2026 Edition',
+                  'created_date': 'Nov 2026',
+                  'image_url': '',
+                  'file_url': 'https://animazon.in/kpsta/uploads/adayapaka_sabham/file/nov.pdf',
+                },
+                {
+                  'id': 2,
+                  'title': 'October 2026 Edition',
+                  'created_date': 'Oct 2026',
+                  'image_url': '',
+                  'file_url': null,
+                },
+              ]),
+        ],
+        child: const MaterialApp(home: AdayapakaScreen()),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    expect(find.text('Monthly Magazine Cover Pages'), findsOneWidget);
+    expect(find.text('November 2026 Edition'), findsOneWidget);
+    expect(find.text('October 2026 Edition'), findsOneWidget);
+    expect(find.text('Nov 2026'), findsOneWidget);
+    expect(find.byType(WhatsAppShareButton), findsNWidgets(2));
   });
 
   testWidgets('CircularsScreen unifies orders & circulars with Year, Month, and Label filters', (tester) async {

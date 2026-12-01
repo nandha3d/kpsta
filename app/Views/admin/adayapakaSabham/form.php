@@ -11,11 +11,16 @@
 
     <?php $class = form_error('description') ? 'form-group has-error' : 'form-group' ?>
     <div class="<?php echo $class ?>">
-        <label for="title">Description</label>
-        <input  class="form-control" name="description" placeholder="Enter Heading"  value="<?php echo isset($formValues['description']) ? $formValues['description'] : '' ?>" >
+        <label for="title">Issue Month / Title *</label>
+        <input  class="form-control" name="description" placeholder="e.g. Adhyapaka Sabdham - December 2026"  value="<?php echo isset($formValues['description']) ? $formValues['description'] : '' ?>" >
     </div>
 
-    <?php $uploadType = isset($formValues['upload_type']) ? $formValues['upload_type'] : '' ?>
+    <div class="form-group">
+        <label for="date">Issue Date</label>
+        <input type="date" class="form-control" name="date" value="<?php echo !empty($formValues['date']) && $formValues['date'] !== '0000-00-00' ? $formValues['date'] : date('Y-m-d'); ?>">
+    </div>
+
+    <?php $uploadType = !empty($formValues['upload_type']) ? $formValues['upload_type'] : 'file' ?>
 
     <?php $class = form_error('upload_type') ? 'form-group has-error' : 'form-group' ?>
     <div class="<?php echo $class ?>">
@@ -23,7 +28,7 @@
 
         <div class="btn-group margin upload-type-toggle" data-toggle="buttons">
             <label class=" btn btn-default <?php echo ($uploadType == 'file') ? 'active' : '' ?>" data-active-class="success">
-                <input type="radio" name="upload_type" data-type="file" value="file"  autocomplete="off" <?php echo ($uploadType == 'file') ? 'checked' : '' ?>  > PDF
+                <input type="radio" name="upload_type" data-type="file" value="file"  autocomplete="off" <?php echo ($uploadType == 'file') ? 'checked' : '' ?>  > PDF / Cover Only
             </label>
             <label class=" btn  btn-default <?php echo ($uploadType == 'url' ) ? 'active' : '' ?>" data-active-class="success">
                 <input type="radio" name="upload_type" data-type="url" value="url" autocomplete="off" <?php echo ($uploadType == 'url' ) ? 'checked' : '' ?> > URL
@@ -34,13 +39,13 @@
 
     <?php $class = form_error('path') ? 'form-group has-error' : 'form-group' ?>
     <div class="<?php echo $class ?>">
-        <label >URL <span class="text-danger"> [website name should start with https:// or http:// or www.]</span></label></label>
-        <input  class="form-control" name="path" placeholder="Enter site url"  value="<?php echo ($uploadType == 'url') ? $formValues['path'] : '' ?>" <?php echo $uploadType == "file" ? 'disabled="disabled"' : '' ?> >
+        <label >URL <span class="text-danger"> [optional — website name should start with https:// or http://]</span></label>
+        <input  class="form-control" name="path" placeholder="Enter site url (optional)"  value="<?php echo ($uploadType == 'url' && isset($formValues['path'])) ? $formValues['path'] : '' ?>" <?php echo $uploadType == "file" ? 'disabled="disabled"' : '' ?> >
     </div>
 
     <?php $class = form_error('file') ? 'form-group has-error' : 'form-group' ?>
     <div class="<?php echo $class ?>">
-        <label for="heading">PDF/Image File </label>
+        <label for="heading">PDF/Image File <small class="text-muted">(Optional — leave blank if uploading Cover Image only)</small></label>
         <div class="file-input file-input-new">
             <div class="input-group file-caption-main">
                 <div class="form-control file-caption  kv-fileinput-caption" tabindex="500">

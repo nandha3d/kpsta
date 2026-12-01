@@ -6,6 +6,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/app_top_bar.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/error_state.dart';
+import '../../../../core/widgets/whatsapp_share_button.dart';
 import '../../../auth/presentation/auth_providers.dart';
 
 final serviceDetailProvider =
@@ -89,6 +90,15 @@ class ServiceDetailScreen extends ConsumerWidget {
                         ),
                       ],
                     ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: WhatsAppShareButton(
+                    isPill: true,
+                    shareText:
+                        '*KPSTA - Service Corner*\n*$title*\n${desc.replaceAll(RegExp(r'<[^>]*>'), '').trim()}\nhttps://animazon.in/kpsta/service-corner',
                   ),
                 ),
                 const SizedBox(height: 18),

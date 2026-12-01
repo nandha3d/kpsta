@@ -243,6 +243,12 @@ if (!isset($page_title) || $page_title === '') {
                             </a>
                         </li>
 
+                        <li class="adayapaka_sabham-menu">
+                            <a href="<?php echo site_url("admin/adayapaka_sabham"); ?>" data-title="Adhyapaka Sabdham">
+                                <i class="fa fa-book"></i> <span>Adhyapaka Sabdham</span>
+                            </a>
+                        </li>
+
                         <li class="modern-menu-section"><span>Online Links</span></li>
 
                         <li class="quicklink-menu" >

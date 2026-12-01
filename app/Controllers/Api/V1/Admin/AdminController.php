@@ -3,6 +3,7 @@
 namespace App\Controllers\Api\V1\Admin;
 
 use App\Controllers\Api\V1\BaseApiController;
+use App\Libraries\PushDispatcher;
 use App\Models\Download_model;
 use App\Models\FlashNews_model;
 use App\Models\Gallery_model;
@@ -178,6 +179,9 @@ class AdminController extends BaseApiController
 
         $model = model(News_model::class);
         $id = $model->addNews($data);
+        if (!empty($data['publish']) && $id) {
+            PushDispatcher::notifyNews((int)$id, $title);
+        }
 
         return $this->respondCreated(['id' => (int)$id], 'News created successfully.');
     }
@@ -229,6 +233,12 @@ class AdminController extends BaseApiController
 
         $db = \Config\Database::connect();
         $db->table('news')->where('id', $id)->update(['publish' => $status]);
+        if ($status === 1) {
+            $row = $db->table('news')->where('id', $id)->get()->getRowArray();
+            if ($row) {
+                PushDispatcher::notifyNews($id, (string)($row['heading'] ?? ''));
+            }
+        }
 
         return $this->respondSuccess(['id' => $id, 'is_publish' => (bool)$status], 'Publish status updated.');
     }
@@ -330,6 +340,9 @@ class AdminController extends BaseApiController
         $db = \Config\Database::connect();
         $db->table('order_circular')->insert($data);
         $id = $db->insertID();
+        if (!empty($data['is_publish']) && $id) {
+            PushDispatcher::notifyCircular((int)$id, $title);
+        }
 
         return $this->respondCreated(['id' => (int)$id], 'Order circular created successfully.');
     }
@@ -385,6 +398,12 @@ class AdminController extends BaseApiController
 
         $db = \Config\Database::connect();
         $db->table('order_circular')->where('id', $id)->update(['is_publish' => $status]);
+        if ($status === 1) {
+            $row = $db->table('order_circular')->where('id', $id)->get()->getRowArray();
+            if ($row) {
+                PushDispatcher::notifyCircular($id, (string)($row['description'] ?? ''));
+            }
+        }
 
         return $this->respondSuccess(['id' => $id, 'is_publish' => (bool)$status], 'Publish status updated.');
     }

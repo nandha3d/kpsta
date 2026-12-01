@@ -5,6 +5,7 @@ import '../../../../core/constants/api_constants.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/app_top_bar.dart';
 import '../../../../core/widgets/error_state.dart';
+import '../../../../core/widgets/whatsapp_share_button.dart';
 import '../../../auth/presentation/auth_providers.dart';
 
 final newsDetailProvider =
@@ -103,6 +104,18 @@ class NewsDetailScreen extends ConsumerWidget {
                     color: AppColors.text,
                     height: 1.6,
                   ),
+                ),
+                const SizedBox(height: 22),
+                WhatsAppShareButton(
+                  isPill: true,
+                  shareText: () {
+                    final plain =
+                        content.replaceAll(RegExp(r'<[^>]*>'), '').trim();
+                    final snippet = plain.length > 160
+                        ? '${plain.substring(0, 157)}...'
+                        : plain;
+                    return '*KPSTA News*\n*$title*\n\n$snippet\n\nhttps://animazon.in/kpsta/news';
+                  }(),
                 ),
               ],
             ),

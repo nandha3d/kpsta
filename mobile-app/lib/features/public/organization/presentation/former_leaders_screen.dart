@@ -60,12 +60,13 @@ class FormerLeadersView extends ConsumerWidget {
           onRefresh: () async => ref.refresh(formerLeadersProvider),
           child: LayoutBuilder(
             builder: (context, constraints) {
+              // 2 columns on mobile so long / multiple positions + years never truncate
               final crossAxisCount = constraints.maxWidth < 600
-                  ? 3
-                  : (constraints.maxWidth < 900 ? 4 : 6);
+                  ? 2
+                  : (constraints.maxWidth < 900 ? 3 : 4);
 
               return ListView(
-                padding: const EdgeInsets.only(bottom: 90),
+                padding: const EdgeInsets.only(bottom: 120),
                 children: [
                   Container(
                     margin: const EdgeInsets.fromLTRB(14, 8, 14, 6),
@@ -104,12 +105,12 @@ class FormerLeadersView extends ConsumerWidget {
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
                     child: Column(
                       children: [
                         for (var i = 0; i < leaders.length; i += crossAxisCount)
                           Padding(
-                            padding: const EdgeInsets.only(bottom: 6),
+                            padding: const EdgeInsets.only(bottom: 10),
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: List.generate(crossAxisCount, (colIdx) {
@@ -131,19 +132,25 @@ class FormerLeadersView extends ConsumerWidget {
                                           'Former Leader');
 
                                   return Expanded(
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 3),
-                                      child: BearerCard(
-                                        name: l['name']?.toString() ?? '',
-                                        designation: posStr,
-                                        photoUrl: l['photo_url']?.toString(),
-                                        phone: l['phone']?.toString(),
-                                        year: positions.isNotEmpty
-                                            ? null
-                                            : (l['year']?.toString() ??
-                                                l['tenure']?.toString()),
-                                        aspectRatio: 1.0,
-                                        roleMaxLines: 6,
+                                    child: InkWell(
+                                      borderRadius: BorderRadius.circular(16),
+                                      onTap: () => _showLeaderDetail(context, l, posStr),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                                        child: BearerCard(
+                                          name: l['name']?.toString() ?? '',
+                                          designation: posStr,
+                                          photoUrl: l['photo_url']?.toString(),
+                                          phone: l['phone']?.toString(),
+                                          year: positions.isNotEmpty
+                                              ? null
+                                              : (l['year']?.toString() ??
+                                                  l['tenure']?.toString()),
+                                          aspectRatio: 1.0,
+                                          roleMaxLines: 12,
+                                          roleFontSize: 11.5,
+                                          allowRoleWrap: true,
+                                        ),
                                       ),
                                     ),
                                   );
@@ -164,6 +171,85 @@ class FormerLeadersView extends ConsumerWidget {
           ),
         );
       },
+    );
+  }
+
+  void _showLeaderDetail(
+    BuildContext context,
+    dynamic rawLeader,
+    String posStr,
+  ) {
+    final l = Map<String, dynamic>.from(rawLeader as Map);
+    final name = l['name']?.toString() ?? '';
+    final yearFallback =
+        l['year']?.toString().trim() ?? l['tenure']?.toString().trim() ?? '';
+    final lines = posStr
+        .split('\n')
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
+
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        title: Text(
+          name,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w800,
+            color: AppColors.primaryDark,
+          ),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'Positions Held',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textMuted,
+              ),
+            ),
+            const SizedBox(height: 10),
+            if (lines.isNotEmpty)
+              ...lines.asMap().entries.map(
+                    (e) => Container(
+                      width: double.infinity,
+                      margin: const EdgeInsets.only(bottom: 6),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF0F9FA),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: AppColors.primary.withValues(alpha: 0.2),
+                        ),
+                      ),
+                      child: Text(
+                        '${e.key + 1}. ${e.value}',
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.primaryDark,
+                        ),
+                      ),
+                    ),
+                  )
+            else if (yearFallback.isNotEmpty)
+              Text(yearFallback),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
     );
   }
 }

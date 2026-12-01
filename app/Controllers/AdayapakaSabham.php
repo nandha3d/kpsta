@@ -13,6 +13,8 @@ class AdayapakaSabham extends PublicController {
     public function index() {
 
         $param['isPublish'] = TRUE;
+        $param['limit'] = 200;
+        $param['offset'] = 0;
         $content['content'] = $this->AdayapakaSabham_model->getAll($param);
 //        echo '<pre>';
 //        print_r($content['content']);

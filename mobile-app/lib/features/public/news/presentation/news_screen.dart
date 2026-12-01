@@ -8,6 +8,7 @@ import '../../../../core/widgets/app_top_bar.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/error_state.dart';
 import '../../../../core/widgets/search_field.dart';
+import '../../../../core/widgets/whatsapp_share_button.dart';
 import '../../../auth/presentation/auth_providers.dart';
 
 final newsListFamilyProvider =
@@ -163,6 +164,12 @@ class _NewsScreenState extends ConsumerState<NewsScreen> {
                                     ],
                                   ),
                                 ),
+                                WhatsAppShareButton(
+                                  shareText:
+                                      '*KPSTA News*\n$title${date.isNotEmpty ? ' ($date)' : ''}\nhttps://animazon.in/kpsta/news',
+                                  circleSize: 30,
+                                ),
+                                const SizedBox(width: 4),
                                 const Icon(
                                   Icons.chevron_right,
                                   color: AppColors.textLight,

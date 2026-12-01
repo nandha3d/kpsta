@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../constants/app_colors.dart';
 import 'status_badge.dart';
+import 'whatsapp_share_button.dart';
 
 /// Unified document row for circulars, forms, downloads, and memorandums
 class DocumentRow extends StatelessWidget {
@@ -11,6 +12,7 @@ class DocumentRow extends StatelessWidget {
   final String? category;
   final String? fileUrl;
   final bool? isPublished;
+  final bool showShare;
   final VoidCallback? onTap;
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
@@ -22,6 +24,7 @@ class DocumentRow extends StatelessWidget {
     this.category,
     this.fileUrl,
     this.isPublished,
+    this.showShare = true,
     this.onTap,
     this.onEdit,
     this.onDelete,
@@ -168,6 +171,21 @@ class DocumentRow extends StatelessWidget {
             if (isPublished != null) ...[
               const SizedBox(width: 8),
               StatusBadge(isPublished: isPublished!),
+            ],
+
+            if (showShare && onEdit == null && onDelete == null) ...[
+              const SizedBox(width: 4),
+              WhatsAppShareButton(
+                shareText: [
+                  '*KPSTA${category != null && category!.trim().isNotEmpty && category!.trim() != '.' ? ' - ${category!.trim()}' : ''}*',
+                  title.trim(),
+                  if (fileUrl != null && fileUrl!.trim().isNotEmpty)
+                    fileUrl!.trim()
+                  else
+                    'https://animazon.in/kpsta/',
+                ].join('\n'),
+                circleSize: 32,
+              ),
             ],
 
             if (fileUrl != null && fileUrl!.isNotEmpty)

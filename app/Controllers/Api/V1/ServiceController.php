@@ -91,15 +91,34 @@ class ServiceController extends BaseApiController
     public function adayapakaSabham(): ResponseInterface
     {
         $model = model(AdayapakaSabham_model::class);
-        $rawList = $model->getAll(['isPublish' => true]) ?: [];
+        $rawList = $model->getAll([
+            'isPublish' => true,
+            'limit'     => 200,
+            'offset'    => 0,
+        ]) ?: [];
 
         $items = array_map(function ($row) {
+            $uploadType = $row['upload_type'] ?? 'file';
+            $rawPath = trim((string)($row['path'] ?? ''));
+            $fileUrl = null;
+            if ($rawPath !== '') {
+                $fileUrl = ($uploadType === 'url' || stripos($rawPath, 'http://') === 0 || stripos($rawPath, 'https://') === 0)
+                    ? $rawPath
+                    : $this->formatFileUrl('uploads/adayapaka_sabham/file/' . $rawPath);
+            }
+            $dateRaw = trim((string)($row['date'] ?? ''));
+            $dateVal = ($dateRaw !== '' && $dateRaw !== '0000-00-00')
+                ? $dateRaw
+                : ($row['created_at'] ?? null);
+
             return [
-                'id'          => (int)($row['id'] ?? 0),
-                'title'       => $row['description'] ?? '',
-                'date'        => $this->formatIsoDate($row['date'] ?? null),
-                'upload_type' => $row['upload_type'] ?? 'file',
-                'file_url'    => !empty($row['path']) ? $this->formatFileUrl('uploads/adayapaka_sabham/' . $row['path']) : null,
+                'id'           => (int)($row['id'] ?? 0),
+                'title'        => $row['description'] ?? '',
+                'date'         => $this->formatIsoDate($dateVal),
+                'created_date' => !empty($dateVal) ? date('M Y', strtotime((string)$dateVal)) : null,
+                'upload_type'  => $uploadType,
+                'image_url'    => !empty($row['image']) ? $this->formatFileUrl('uploads/adayapaka_sabham/image/' . $row['image']) : null,
+                'file_url'     => $fileUrl,
             ];
         }, $rawList);
 

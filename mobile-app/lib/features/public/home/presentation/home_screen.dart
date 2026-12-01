@@ -15,6 +15,7 @@ import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/error_state.dart';
 import '../../../../core/widgets/kpsta_footer.dart';
 import '../../../../core/widgets/news_ticker_bar.dart';
+import '../../../../core/widgets/whatsapp_share_button.dart';
 import '../../../auth/presentation/auth_providers.dart';
 import 'widgets/quick_menu_widget.dart';
 import 'widgets/view_all_circulars_banner.dart';
@@ -606,13 +607,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                                 overflow: TextOverflow.ellipsis,
                                               ),
                                               const SizedBox(height: 6),
-                                              const Text(
-                                                'Read More →',
-                                                style: TextStyle(
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.w700,
-                                                  color: Color(0xFFF05A22),
-                                                ),
+                                              Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment
+                                                        .spaceBetween,
+                                                children: [
+                                                  const Text(
+                                                    'Read More →',
+                                                    style: TextStyle(
+                                                      fontSize: 12,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                      color: Color(0xFFF05A22),
+                                                    ),
+                                                  ),
+                                                  WhatsAppShareButton(
+                                                    shareText:
+                                                        '*KPSTA News*\n$title${date.isNotEmpty ? ' ($date)' : ''}\nhttps://animazon.in/kpsta/news',
+                                                    circleSize: 28,
+                                                  ),
+                                                ],
                                               ),
                                             ],
                                           ),

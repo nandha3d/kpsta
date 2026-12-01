@@ -82,22 +82,30 @@ class AdayapakaSabham extends AppController {
     }
 
     function formValidation() {
-        $this->form_validation->set_rules('description', 'Description', 'trim');
-        $this->form_validation->set_rules('upload_type', 'Upload Type', 'trim|required');
+        $this->form_validation->set_rules('description', 'Description', 'trim|required');
+        $this->form_validation->set_rules('upload_type', 'Upload Type', 'trim');
         if ($this->input->post('upload_type') == 'url') {
-            $this->form_validation->set_rules('path', 'Website URL ', 'trim|required');
-        } else if ($this->input->post('upload_type') == 'file') {
+            $this->form_validation->set_rules('path', 'Website URL ', 'trim');
+        } else {
             $this->form_validation->set_rules('file', 'upload PDF/Image', 'trim');
         }
         $this->form_validation->set_rules('image', 'Image', 'trim');
+        $this->form_validation->set_rules('date', 'Issue Date', 'trim');
 
         $this->form_validation->set_error_delimiters("<p>", "</p>");
+        $rawType = trim((string)$this->input->post('upload_type'));
+        $uploadType = in_array($rawType, ['file', 'url'], true) ? $rawType : 'file';
+        $rawDate = trim((string)$this->input->post('date'));
+        $issueDate = $rawDate !== '' ? date('Y-m-d', strtotime($rawDate)) : date('Y-m-d');
+
         //set all form values into array
         $formValues = [
-            'description' => $this->input->post('description'),
-            'upload_type' => $this->input->post('upload_type'),
-            'path' => $this->input->post('path'),
-            'image' => $this->input->post('image'),
+            'description' => trim((string)$this->input->post('description')),
+            'upload_type' => $uploadType,
+            'path'        => trim((string)$this->input->post('path')),
+            'image'       => trim((string)$this->input->post('image')),
+            'date'        => $issueDate,
+            'category'    => (int)($this->input->post('category') ?? 0),
         ];
         return $formValues;
     }
@@ -132,30 +140,38 @@ class AdayapakaSabham extends AppController {
             exit;
         }
 
-        //upload image
-        $uploadImage = $this->uploadImage();
-        if (isset($uploadImage['code']) && $uploadImage['code'] === 'error') {
-            $data['code'] = 'error';
-            $formValues['error'] = $uploadImage['error'];
-            $data['form'] = $this->createForm(base_url('admin/adayapaka_sabham/add'), $formValues);
-            echo json_encode($data);
-            exit;
-        }
-        $formValues['image'] = $uploadImage['file_name'];
-
-        //upload image
-        if ($this->input->post('upload_type') == "file") {
-            //upload PDF/Image
-            $uploadFile = $this->uploadFile();
-            if (isset($uploadFile['code']) && $uploadFile['code'] === 'error') {
+        //upload cover image (if selected)
+        if (!empty($_FILES['image']['name'])) {
+            $uploadImage = $this->uploadImage();
+            if (isset($uploadImage['code']) && $uploadImage['code'] === 'error') {
                 $data['code'] = 'error';
-                $formValues['error'] = $uploadFile['error'];
+                $formValues['error'] = $uploadImage['error'];
                 $data['form'] = $this->createForm(base_url('admin/adayapaka_sabham/add'), $formValues);
                 echo json_encode($data);
                 exit;
             }
-            $formValues['path'] = $uploadFile['file_name'];
+            $formValues['image'] = $uploadImage['file_name'];
+        } else {
+            $formValues['image'] = '';
         }
+
+        //upload optional issue PDF/image
+        if ($formValues['upload_type'] == "file") {
+            if (!empty($_FILES['file']['name'])) {
+                $uploadFile = $this->uploadFile();
+                if (isset($uploadFile['code']) && $uploadFile['code'] === 'error') {
+                    $data['code'] = 'error';
+                    $formValues['error'] = $uploadFile['error'];
+                    $data['form'] = $this->createForm(base_url('admin/adayapaka_sabham/add'), $formValues);
+                    echo json_encode($data);
+                    exit;
+                }
+                $formValues['path'] = $uploadFile['file_name'];
+            } else {
+                $formValues['path'] = '';
+            }
+        }
+        $formValues['is_publish'] = 1;
 
         //save image details on database
         $add = $this->adayapakaSabham_model->add($formValues);
@@ -332,9 +348,11 @@ class AdayapakaSabham extends AppController {
         }
 
         unset($formValues['image']);
-        if (isset($_FILES['image']) && $_FILES['image']) {
+        if (!empty($_FILES['image']['name'])) {
 
-            $this->deleteFile(ADAYAPAKA_SABHAM_IMAGE . '/' . $formInfo['image']);
+            if (!empty($formInfo['image'])) {
+                $this->deleteFile(ADAYAPAKA_SABHAM_IMAGE . '/' . $formInfo['image']);
+            }
 
             $uploadImage = $this->uploadImage();
             if (isset($uploadImage['code']) && $uploadImage['code'] === 'error') {
@@ -345,12 +363,14 @@ class AdayapakaSabham extends AppController {
                 exit;
             }
             $formValues['image'] = $uploadImage['file_name'];
-        } else if ($this->input->post("w") > 0) {
+        } else if ($this->input->post("w") > 0 && !empty($formInfo['image'])) {
             $this->createThumbnail($formInfo['image']);
         }
 
-        if ($this->input->post('upload_type') == "file" && isset($_FILES['file']) && $_FILES['file']) {
-            $this->deleteFile(ADAYAPAKA_SABHAM_FILE . '/' . $formInfo['path']);
+        if ($formValues['upload_type'] == "file" && !empty($_FILES['file']['name'])) {
+            if (!empty($formInfo['path'])) {
+                $this->deleteFile(ADAYAPAKA_SABHAM_FILE . '/' . $formInfo['path']);
+            }
             //upload PDF/Image
             $uploadFile = $this->uploadFile();
             if (isset($uploadFile['code']) && $uploadFile['code'] === 'error') {
@@ -361,7 +381,7 @@ class AdayapakaSabham extends AppController {
                 exit;
             }
             $formValues['path'] = $uploadFile['file_name'];
-        } else if ($this->input->post('upload_type') !== "url") {
+        } else if ($formValues['upload_type'] !== "url") {
             unset($formValues['path']);
         }
 

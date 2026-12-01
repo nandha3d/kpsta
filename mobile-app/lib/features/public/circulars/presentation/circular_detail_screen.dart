@@ -5,6 +5,7 @@ import '../../../../core/constants/api_constants.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/app_top_bar.dart';
 import '../../../../core/widgets/error_state.dart';
+import '../../../../core/widgets/whatsapp_share_button.dart';
 import '../../../auth/presentation/auth_providers.dart';
 
 final circularDetailProvider =
@@ -119,7 +120,13 @@ class CircularDetailScreen extends ConsumerWidget {
                     icon: const Icon(Icons.picture_as_pdf_outlined),
                     label: const Text('Download / View Attached Order (PDF)'),
                   ),
+                  const SizedBox(height: 14),
                 ],
+                WhatsAppShareButton(
+                  isPill: true,
+                  shareText:
+                      '*KPSTA - Order & Circular*\n$title\n${(fileUrl != null && fileUrl.isNotEmpty) ? fileUrl : 'https://animazon.in/kpsta/order-circular'}',
+                ),
               ],
             ),
           );
