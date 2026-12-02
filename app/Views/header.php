@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KPSTA - Kerala Pradesh School Teachers' Association | Home</title>
+  <title><?php echo !empty($page_title) ? htmlspecialchars($page_title, ENT_QUOTES, 'UTF-8') : "KPSTA - Kerala Pradesh School Teachers' Association | Home"; ?></title>
   <meta name="description" content="Official website of Kerala Pradesh School Teachers' Association (KPSTA), the largest school teachers association in Kerala united for quality education.">
   <link rel="icon" href="<?php echo base_url('public/images/logo.png'); ?>" type="image/png">
   <link rel="shortcut icon" href="<?php echo base_url('public/images/logo.png'); ?>" type="image/png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;500;600;700;800&display=swap" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0" />
   <link rel="stylesheet" href="<?php echo base_url('public/css/styles.css?v=' . (file_exists(FCPATH . 'css/styles.css') ? filemtime(FCPATH . 'css/styles.css') : time())); ?>">
   <?php if (!empty($heading_bg_image)): ?>
@@ -76,7 +77,7 @@
         <li><a href="<?php echo base_url(); ?>" class="nav-link <?php echo empty($seg1) ? 'active' : ''; ?>">Home</a></li>
         <li class="dropdown">
           <div class="nav-item-wrapper">
-            <a href="javascript:void(0)" role="button" aria-haspopup="true" class="nav-link <?php echo (in_array($seg1, ['OfficeBearer', 'District', 'former-leaders', 'former_leaders', 'notice_poster', 'memorandums']) || ($seg1 == 'Home' && in_array($seg2, ['former_leaders', 'memorandums']))) ? 'active' : ''; ?>">Organization</a>
+            <a href="javascript:void(0)" role="button" aria-haspopup="true" class="nav-link <?php echo (in_array($seg1, ['OfficeBearer', 'District', 'former-leaders', 'former_leaders', 'history', 'History', 'notice_poster', 'memorandums']) || ($seg1 == 'Home' && in_array($seg2, ['former_leaders', 'history', 'memorandums']))) ? 'active' : ''; ?>">Organization</a>
             <button type="button" class="dropdown-toggle-btn" aria-label="Toggle Organization submenu" aria-expanded="false">
               <span class="material-symbols-outlined">arrow_drop_down</span>
             </button>
@@ -85,6 +86,7 @@
             <a href="<?php echo base_url('OfficeBearer'); ?>" class="dropdown-item">State Office Bearers</a>
             <a href="<?php echo base_url('District'); ?>" class="dropdown-item">District Office Bearers</a>
             <a href="<?php echo base_url('former-leaders'); ?>" class="dropdown-item">Former Leaders</a>
+            <a href="<?php echo base_url('history'); ?>" class="dropdown-item">History</a>
             <a href="<?php echo base_url('memorandums'); ?>" class="dropdown-item">Memorandums</a>
             <a href="<?php echo base_url('notice_poster'); ?>" class="dropdown-item">Notices & Posters</a>
           </div>

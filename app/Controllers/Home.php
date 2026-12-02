@@ -235,6 +235,13 @@ class Home extends PublicController {
         $this->load->view('footer');
     }
 
+    public function history() {
+        $data['page_title'] = "History of KPSTA | അദ്ധ്യാപക സംഘടനചരിത്രവും കെ.പി.എസ്.ടി.എ. യുടെ ആവിർഭാവവും";
+        $this->load->view('header', $data);
+        $this->load->view('home/history');
+        $this->load->view('footer');
+    }
+
 
     function siteVisitors() {
         $data['count'] = $this->FlashNews_model->getSiteVisitorsCount();

@@ -29,6 +29,7 @@
               <li><a href="<?php echo base_url('OfficeBearer'); ?>">State Office Bearers</a></li>
               <li><a href="<?php echo base_url('District'); ?>">District Office Bearers</a></li>
               <li><a href="<?php echo base_url('former-leaders'); ?>">Former Leaders</a></li>
+              <li><a href="<?php echo base_url('history'); ?>">History</a></li>
               <li><a href="<?php echo base_url('memorandums'); ?>">Memorandums</a></li>
               <li><a href="<?php echo base_url('notice_poster'); ?>">Notices &amp; Posters</a></li>
             </ul>
