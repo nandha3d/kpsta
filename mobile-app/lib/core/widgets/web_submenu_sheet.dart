@@ -223,6 +223,17 @@ class WebSubmenuSheet extends StatelessWidget {
         ),
         _buildSubmenuRow(
           context,
+          icon: Icons.auto_stories_outlined,
+          title: 'History (സംഘടനാ ചരിത്രം)',
+          subtitle: 'അദ്ധ്യാപക സംഘടനചരിത്രവും കെ.പി.എസ്.ടി.എ. യുടെ ആവിർഭാവവും',
+          color: const Color(0xFF016D77),
+          onTap: () {
+            Navigator.of(context).pop();
+            context.push('/history');
+          },
+        ),
+        _buildSubmenuRow(
+          context,
           icon: Icons.note_alt_outlined,
           title: 'Memorandums (നിവേദനങ്ങൾ)',
           subtitle: 'Official teacher representations submitted to Govt & Ministers',
@@ -280,6 +291,17 @@ class WebSubmenuSheet extends StatelessWidget {
         onTap: () {
           Navigator.of(context).pop();
           context.push('/organization/former-leaders');
+        },
+      ),
+      _buildSubmenuRow(
+        context,
+        icon: Icons.auto_stories_outlined,
+        title: 'History (സംഘടനാ ചരിത്രം)',
+        subtitle: 'Complete KPSTA historical chronicle since 1931',
+        color: const Color(0xFF016D77),
+        onTap: () {
+          Navigator.of(context).pop();
+          context.push('/history');
         },
       ),
 

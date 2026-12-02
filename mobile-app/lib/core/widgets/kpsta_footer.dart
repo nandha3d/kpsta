@@ -81,6 +81,7 @@ class KpstaFooter extends StatelessWidget {
                             _FooterLinkItem('State Office Bearers', () => context.push('/organization')),
                             _FooterLinkItem('District Committees', () => context.push('/organization/districts')),
                             _FooterLinkItem('Former Leaders', () => context.push('/organization/former-leaders')),
+                            _FooterLinkItem('History', () => context.push('/history')),
                             _FooterLinkItem('Memorandums', () => context.push('/organization?tab=memorandums')),
                             _FooterLinkItem('Notices & Posters', () => context.push('/organization?tab=notice_poster')),
                           ],

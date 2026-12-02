@@ -213,9 +213,10 @@ class _DownloadCategoryListViewState
   bool _showAllItems = false;
 
   bool get _isCardHubType =>
-      widget.type == 'forms' || widget.type == 'academic_corner';
-  bool get _isChipTabType => widget.type == 'melakal';
-  bool get _supportsCategories => _isCardHubType || _isChipTabType;
+      widget.type == 'forms' ||
+      widget.type == 'academic_corner' ||
+      widget.type == 'melakal';
+  bool get _supportsCategories => _isCardHubType;
 
   @override
   Widget build(BuildContext context) {
@@ -239,7 +240,7 @@ class _DownloadCategoryListViewState
       );
     }
 
-    // For Forms & Academic Corner: display Website-style Category Selection Cards Hub first
+    // For Forms, Academic Corner & Melakal: display Website-style Category Selection Cards Hub first
     if (_isCardHubType &&
         categories.isNotEmpty &&
         _selectedCategoryId == null &&
@@ -273,9 +274,7 @@ class _DownloadCategoryListViewState
         children: [
           // Category Navigation Header / Filter Bar
           if (_isCardHubType && categories.isNotEmpty)
-            _buildSelectedCategoryBar(categories)
-          else if (_isChipTabType && categories.isNotEmpty)
-            _buildFestivalCategoryTabs(categories),
+            _buildSelectedCategoryBar(categories),
 
           Expanded(
             child: downloadsAsync.when(
@@ -329,7 +328,7 @@ class _DownloadCategoryListViewState
     );
   }
 
-  /// Website-aligned "Select Category" cards hub (Forms & Academic Corner)
+  /// Website-aligned "Select Category" cards hub (Forms, Academic Corner & Melakal)
   Widget _buildCategoryHubCards(List<dynamic> categories) {
     return RefreshIndicator(
       color: AppColors.primary,
@@ -539,40 +538,6 @@ class _DownloadCategoryListViewState
     );
   }
 
-  /// Joined festival category tabs for Melakal (Kalolsavam, Sasthrolsavam, etc.)
-  Widget _buildFestivalCategoryTabs(List<dynamic> categories) {
-    return Container(
-      height: 44,
-      margin: const EdgeInsets.only(top: 4, bottom: 8),
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        children: [
-          _buildFestivalPill(
-            label: 'All',
-            isSelected: _selectedCategoryId == null,
-            onTap: () => setState(() {
-              _selectedCategoryId = null;
-              _selectedCategoryName = null;
-            }),
-          ),
-          ...categories.map((c) {
-            final catId = c['id']?.toString() ?? '';
-            final catName = c['name']?.toString() ?? '';
-            return _buildFestivalPill(
-              label: catName,
-              isSelected: _selectedCategoryId == catId,
-              onTap: () => setState(() {
-                _selectedCategoryId = catId;
-                _selectedCategoryName = catName;
-              }),
-            );
-          }),
-        ],
-      ),
-    );
-  }
-
   Widget _buildCategoryPill({
     required String label,
     required bool isSelected,
@@ -591,52 +556,6 @@ class _DownloadCategoryListViewState
           fontSize: 12,
         ),
         onSelected: (_) => onTap(),
-      ),
-    );
-  }
-
-  Widget _buildFestivalPill({
-    required String label,
-    required bool isSelected,
-    required VoidCallback onTap,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 8),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          decoration: BoxDecoration(
-            color: isSelected ? const Color(0xFF015E67) : Colors.white,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: isSelected
-                  ? const Color(0xFF015E67)
-                  : const Color(0xFFCBD5E1),
-              width: 1.2,
-            ),
-            boxShadow: isSelected
-                ? [
-                    BoxShadow(
-                      color: const Color(0xFF016D77).withValues(alpha: 0.25),
-                      blurRadius: 6,
-                      offset: const Offset(0, 2),
-                    ),
-                  ]
-                : null,
-          ),
-          child: Center(
-            child: Text(
-              label,
-              style: TextStyle(
-                color: isSelected ? Colors.white : const Color(0xFF0F1E24),
-                fontWeight: FontWeight.w700,
-                fontSize: 13,
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }

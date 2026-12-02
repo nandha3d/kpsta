@@ -7,6 +7,7 @@ import 'package:kpsta_app/features/public/downloads/presentation/downloads_scree
 import 'package:kpsta_app/features/public/home/presentation/home_screen.dart';
 import 'package:kpsta_app/features/public/news/presentation/news_screen.dart';
 import 'package:kpsta_app/features/public/organization/presentation/editorial_board_screen.dart';
+import 'package:kpsta_app/features/public/organization/presentation/history_screen.dart';
 import 'package:kpsta_app/features/public/organization/presentation/organization_screen.dart';
 import 'package:kpsta_app/features/public/services/presentation/adayapaka_screen.dart';
 import 'package:kpsta_app/features/public/services/presentation/services_screen.dart';
@@ -148,12 +149,28 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('KPSTA Navigation & Menus'), findsOneWidget);
 
-      // Push Editorial Board from More (scroll down in lazy ListView first)
+      // Push KPSTA History from More -> HistoryScreen -> Back -> More
+      await tester.scrollUntilVisible(
+        find.text('KPSTA History'),
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text('KPSTA History'));
+      await tester.pumpAndSettle();
+      expect(find.byType(HistoryScreen), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('KPSTA Navigation & Menus'), findsOneWidget);
+
+      // Push Editorial Board from More (scroll safely above floating bottom nav bar)
       await tester.scrollUntilVisible(
         find.text('Editorial Board'),
         300,
         scrollable: find.byType(Scrollable).first,
       );
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -180));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Editorial Board'));
       await tester.pumpAndSettle();
       expect(find.byType(EditorialBoardScreen), findsOneWidget);

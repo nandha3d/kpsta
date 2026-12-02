@@ -416,25 +416,55 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     ),
                     const SizedBox(height: 14),
                     Center(
-                      child: ElevatedButton.icon(
-                        icon: const Icon(Icons.people_outline, size: 16),
-                        label: const Text(
-                          'More Office Bearers',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
+                      child: Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: 10,
+                        runSpacing: 8,
+                        children: [
+                          ElevatedButton.icon(
+                            icon: const Icon(Icons.people_outline, size: 16),
+                            label: const Text(
+                              'More Office Bearers',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF016D77),
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              elevation: 1,
+                            ),
+                            onPressed: () => context.push('/organization'),
                           ),
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF016D77),
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
+                          OutlinedButton.icon(
+                            icon: const Icon(Icons.history_edu_rounded, size: 16),
+                            label: const Text(
+                              'History',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: const Color(0xFF016D77),
+                              backgroundColor: Colors.white.withValues(alpha: 0.92),
+                              side: const BorderSide(
+                                color: Color(0xFF016D77),
+                                width: 1.4,
+                              ),
+                              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                            ),
+                            onPressed: () => context.push('/history'),
                           ),
-                          elevation: 1,
-                        ),
-                        onPressed: () => context.push('/organization'),
+                        ],
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -450,9 +480,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
                   const SizedBox(height: 16),
 
-                  // 6. NEWS WINDOW SECTION
+                  // 6. NEWS WINDOW SECTION (Matches KPSTA Web .news-window-side #83C4BE)
                   Container(
-                    color: const Color(0xFFE5F3F4),
+                    color: const Color(0xFF83C4BE),
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 26),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -468,7 +498,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   style: TextStyle(
                                     fontSize: 21,
                                     fontWeight: FontWeight.w800,
-                                    color: Color(0xFF0F1E24),
+                                    color: Color(0xFF0F172A),
                                   ),
                                 ),
                                 SizedBox(height: 2),
@@ -476,18 +506,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   'വാർത്തകൾ & അറിയിപ്പുകൾ',
                                   style: TextStyle(
                                     fontSize: 11.5,
-                                    color: Color(0xFF64748B),
-                                    fontWeight: FontWeight.w500,
+                                    color: Color(0xFF0F2C33),
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ],
                             ),
                             OutlinedButton(
                               style: OutlinedButton.styleFrom(
-                                foregroundColor: const Color(0xFF016D77),
-                                side: const BorderSide(color: Color(0xFF016D77), width: 1.4),
+                                foregroundColor: const Color(0xFF0F172A),
+                                side: const BorderSide(color: Color(0xFF0F172A), width: 1.4),
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(20),
+                                  borderRadius: BorderRadius.circular(8),
                                 ),
                                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                                 minimumSize: const Size(0, 34),

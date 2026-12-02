@@ -7,6 +7,7 @@ import 'package:kpsta_app/features/public/home/presentation/widgets/reaction_gal
 import 'package:kpsta_app/features/public/organization/presentation/chronicle_screen.dart';
 import 'package:kpsta_app/features/public/organization/presentation/editorial_board_screen.dart';
 import 'package:kpsta_app/features/public/organization/presentation/former_leaders_screen.dart';
+import 'package:kpsta_app/features/public/organization/presentation/history_screen.dart';
 import 'package:kpsta_app/features/public/organization/presentation/organization_screen.dart';
 import 'package:kpsta_app/features/public/circulars/presentation/circulars_screen.dart';
 import 'package:kpsta_app/features/public/contact/presentation/contact_screen.dart';
@@ -69,9 +70,18 @@ void main() {
     expect(find.text('Office Bearers'), findsNothing);
     expect(find.text('PK Aravindan'), findsOneWidget);
     expect(find.text('More Office Bearers'), findsOneWidget);
+    expect(find.text('History'), findsNWidgets(2));
     expect(find.text('Website Directory'), findsOneWidget);
     expect(find.text('10 Services'), findsNothing);
     expect(find.byIcon(Icons.person_rounded), findsNothing);
+
+    final newsSectionContainer = tester.widget<Container>(
+      find.ancestor(
+        of: find.text('News Window'),
+        matching: find.byType(Container),
+      ).first,
+    );
+    expect(newsSectionContainer.color, const Color(0xFF83C4BE));
   });
 
   testWidgets('QuickMenuWidget expands and displays all 10 client-requested services', (tester) async {
@@ -179,7 +189,7 @@ void main() {
     expect(find.text('Read News →'), findsOneWidget);
   });
 
-  testWidgets('DownloadsScreen renders ModernPillTabBar and Melakal festival category tabs', (tester) async {
+  testWidgets('DownloadsScreen renders ModernPillTabBar and Melakal Select Category hub before category documents', (tester) async {
     tester.view.physicalSize = const Size(420, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -195,7 +205,11 @@ void main() {
             const DownloadQueryParam(type: 'softwares', search: ''),
           ).overrideWith((ref) async => []),
           downloadListFamilyProvider(
-            const DownloadQueryParam(type: 'melakal', search: ''),
+            const DownloadQueryParam(
+              type: 'melakal',
+              search: '',
+              categoryId: '21',
+            ),
           ).overrideWith((ref) async => [
                 {
                   'id': 11,
@@ -219,10 +233,23 @@ void main() {
     expect(find.text('Academic Corner'), findsOneWidget);
     expect(find.text('Software Tools'), findsOneWidget);
     expect(find.text('Melakal'), findsWidgets);
+    expect(find.text('Select Category'), findsOneWidget);
     expect(find.text('Kalolsavam'), findsOneWidget);
     expect(find.text('Sasthrolsavam'), findsOneWidget);
     expect(find.text('Memorandums'), findsNothing);
+    expect(find.text('State Kalolsavam Manual'), findsNothing);
+
+    await tester.tap(find.text('Kalolsavam'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Categories'), findsOneWidget);
     expect(find.text('State Kalolsavam Manual'), findsOneWidget);
+
+    await tester.tap(find.text('Categories'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Select Category'), findsOneWidget);
+    expect(find.text('State Kalolsavam Manual'), findsNothing);
   });
 
   testWidgets('DownloadsScreen shows Select Category hubs for Forms and Academic Corner, plus Service Corner Hub', (tester) async {
@@ -388,8 +415,8 @@ void main() {
     expect(find.text('2. President (2019-2022)'), findsOneWidget);
   });
 
-  testWidgets('AdayapakaScreen displays monthly magazine cover pages on a single page with WhatsApp share', (tester) async {
-    tester.view.physicalSize = const Size(420, 900);
+  testWidgets('AdayapakaScreen shows Membership & Adhyapaka Sabdham portal cards and cover gallery without external links', (tester) async {
+    tester.view.physicalSize = const Size(480, 1400);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
 
@@ -419,11 +446,56 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    expect(find.text('Monthly Magazine Cover Pages'), findsOneWidget);
+    expect(find.text('Membership & Magazine'), findsOneWidget);
+    expect(find.text('Membership'), findsOneWidget);
+    expect(find.text('Go to Membership'), findsOneWidget);
+    expect(find.text('ADHYAPAKA SABDHAM'), findsOneWidget);
+    expect(find.text('View Monthly Cover Pages'), findsOneWidget);
+    expect(find.text('Download Issues (Where Available)'), findsNothing);
+    expect(find.text('Monthly Magazine Cover Pages'), findsNWidgets(2));
     expect(find.text('November 2026 Edition'), findsOneWidget);
     expect(find.text('October 2026 Edition'), findsOneWidget);
     expect(find.text('Nov 2026'), findsOneWidget);
     expect(find.byType(WhatsAppShareButton), findsNWidgets(2));
+
+    await tester.ensureVisible(find.text('View Monthly Cover Pages'));
+    await tester.tap(find.text('View Monthly Cover Pages'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('November 2026 Edition'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('November 2026 Edition'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Close'), findsOneWidget);
+    expect(find.text('Read Issue PDF'), findsNothing);
+  });
+
+  testWidgets('AdayapakaScreen keeps Membership & ADHYAPAKA SABDHAM cards visible when cover archive is empty', (tester) async {
+    tester.view.physicalSize = const Size(480, 1400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          adayapakaListProvider.overrideWith((ref) async => []),
+        ],
+        child: const MaterialApp(home: AdayapakaScreen()),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    expect(find.text('Membership'), findsOneWidget);
+    expect(find.text('Go to Membership'), findsOneWidget);
+    expect(find.text('ADHYAPAKA SABDHAM'), findsOneWidget);
+    expect(find.text('View Monthly Cover Pages'), findsOneWidget);
+    expect(find.text('Monthly Cover Pages Coming Soon'), findsOneWidget);
   });
 
   testWidgets('CircularsScreen unifies orders & circulars with Year, Month, and Label filters', (tester) async {
@@ -594,7 +666,36 @@ void main() {
     expect(find.text('KPSTA Teachers Welfare & Donation'), findsNothing);
     expect(find.text('Contact Us'), findsOneWidget);
     expect(find.text('Editorial Board'), findsOneWidget);
+    expect(find.text('KPSTA History'), findsOneWidget);
     expect(find.text('Admin Login'), findsAtLeastNWidgets(1));
+  });
+
+  testWidgets('HistoryScreen displays full KPSTA history eras, font controls, chapter index sheet, and WhatsApp share', (tester) async {
+    tester.view.physicalSize = const Size(800, 1800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: HistoryScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('History of KPSTA'), findsOneWidget);
+    expect(find.text('അദ്ധ്യാപക സംഘടനചരിത്രവും കെ.പി.എസ്.ടി.എ. യുടെ ആവിർഭാവവും'), findsOneWidget);
+    expect(find.text('1817 – 1943 · പ്രാരംഭ സമരങ്ങൾ'), findsOneWidget);
+    expect(find.byType(WhatsAppShareButton), findsAtLeastNWidgets(2));
+
+    // Verify font size toggle A+
+    await tester.tap(find.text('A+'));
+    await tester.pump();
+
+    // Verify Chapters bottom sheet opens cleanly with chapters
+    await tester.tap(find.text('Chapters (22)'));
+    await tester.pumpAndSettle();
+    expect(find.text('അദ്ധ്യായ സൂചിക · Chapters'), findsOneWidget);
+    expect(find.text('കെ.പി.എസ്.ടി.എ. KPSTA'), findsWidgets);
   });
 }
 

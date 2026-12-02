@@ -21,6 +21,7 @@ import '../features/public/organization/presentation/districts_screen.dart';
 import '../features/public/organization/presentation/former_leaders_screen.dart';
 import '../features/public/organization/presentation/editorial_board_screen.dart';
 import '../features/public/organization/presentation/chronicle_screen.dart';
+import '../features/public/organization/presentation/history_screen.dart';
 import '../features/public/services/presentation/services_screen.dart';
 import '../features/public/services/presentation/service_detail_screen.dart';
 import '../features/public/services/presentation/adayapaka_screen.dart';
@@ -164,6 +165,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/chronicle',
         builder: (context, state) => const ChronicleScreen(),
+      ),
+      GoRoute(
+        path: '/history',
+        builder: (context, state) => HistoryScreen(
+          initialSection: state.uri.queryParameters['section'],
+        ),
       ),
       GoRoute(
         path: '/services',

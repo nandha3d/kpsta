@@ -48,7 +48,7 @@ class MoreMenuScreen extends ConsumerWidget {
                 icon: Icons.groups_rounded,
                 themeColor: const Color(0xFF016D77),
                 glassBgColor: const Color(0xFFE8F7F8),
-                badgeText: '5 items',
+                badgeText: '6 items',
                 items: [
                   _MenuItemData(
                     icon: Icons.badge_outlined,
@@ -69,6 +69,13 @@ class MoreMenuScreen extends ConsumerWidget {
                     title: 'Former Association Leaders',
                     malayalam: 'മുൻ സംസ്ഥാന ഭാരവാഹികൾ',
                     onTap: () => context.push('/organization/former-leaders'),
+                  ),
+                  _MenuItemData(
+                    icon: Icons.auto_stories_outlined,
+                    title: 'KPSTA History',
+                    malayalam: 'അദ്ധ്യാപക സംഘടനചരിത്രവും ആവിർഭാവവും',
+                    tag: 'Since 1931',
+                    onTap: () => context.push('/history'),
                   ),
                   _MenuItemData(
                     icon: Icons.assignment_outlined,
@@ -155,9 +162,9 @@ class MoreMenuScreen extends ConsumerWidget {
                   ),
                   _MenuItemData(
                     icon: Icons.menu_book_outlined,
-                    title: 'Adayapaka Sabham Magazine',
-                    malayalam: 'കെ.പി.എസ്.ടി.എ ഔദ്യോഗിക മാസിക ലക്കങ്ങൾ',
-                    tag: 'Magazine',
+                    title: 'Membership & Adyapaka Sabdham',
+                    malayalam: 'അംഗത്വം & അധ്യാപക ശബ്ദം മാസിക',
+                    tag: 'Portal',
                     onTap: () => context.push('/services/adayapaka'),
                   ),
                 ],
