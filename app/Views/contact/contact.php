@@ -124,7 +124,16 @@
                       <span><?php echo htmlspecialchars($em['designation']); ?></span>
                     </div>
                     <div class="editorial-line"></div>
-                    <span class="editorial-name"><?php echo htmlspecialchars($em['name']); ?></span>
+                    <div class="editorial-right">
+                      <span class="editorial-name"><?php echo htmlspecialchars($em['name']); ?></span>
+                      <?php $ebPhone = trim((string)($em['phone'] ?? '')); ?>
+                      <?php if ($ebPhone !== ''): ?>
+                        <a href="tel:<?php echo htmlspecialchars(preg_replace('/[^0-9+]/', '', $ebPhone), ENT_QUOTES, 'UTF-8'); ?>" class="editorial-phone">
+                          <span class="material-symbols-outlined">call</span>
+                          <span><?php echo htmlspecialchars($ebPhone, ENT_QUOTES, 'UTF-8'); ?></span>
+                        </a>
+                      <?php endif; ?>
+                    </div>
                   </div>
                 <?php } ?>
               <?php } else { ?>

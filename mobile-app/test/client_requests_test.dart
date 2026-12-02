@@ -142,6 +142,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('CHRONICLE OF KPSTA'), findsOneWidget);
+    expect(find.text('1958 KAPTU'), findsOneWidget);
+    expect(find.text('1939 PSTA'), findsOneWidget);
+    expect(find.text('1991 GSTU'), findsOneWidget);
     expect(find.text('National & International Affiliations'), findsOneWidget);
     expect(find.textContaining('KPSTA Bhavan'), findsWidgets);
   });
@@ -685,6 +688,9 @@ void main() {
     expect(find.text('History of KPSTA'), findsOneWidget);
     expect(find.text('അദ്ധ്യാപക സംഘടനചരിത്രവും കെ.പി.എസ്.ടി.എ. യുടെ ആവിർഭാവവും'), findsOneWidget);
     expect(find.text('1817 – 1943 · പ്രാരംഭ സമരങ്ങൾ'), findsOneWidget);
+    expect(find.text('PSTA · തിരുകൊച്ചി'), findsOneWidget);
+    expect(find.text('GSTU · ആഗസ്റ്റ് 14'), findsOneWidget);
+    expect(find.textContaining('1991 അഗസ്റ്റ് 14 ന് ലയിച്ച് ജി.എസ്.ടി.യു. (GSTU)'), findsOneWidget);
     expect(find.byType(WhatsAppShareButton), findsAtLeastNWidgets(2));
 
     // Verify font size toggle A+

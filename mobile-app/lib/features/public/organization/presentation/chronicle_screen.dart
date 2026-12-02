@@ -196,6 +196,8 @@ class ChronicleScreen extends ConsumerWidget {
                         ('1931 MAETU', 'ch-first-union'),
                         ('1936 AMETU', 'ch-ametu'),
                         ('1958 KAPTU', 'ch-kaptu'),
+                        ('1939 PSTA', 'ch-psta'),
+                        ('1991 GSTU', 'ch-gstu'),
                         ('2010 KPSTU', 'ch-kpstu'),
                         ('2016 KPSTA', 'ch-kpsta'),
                       ])

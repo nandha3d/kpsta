@@ -110,7 +110,7 @@
             <button type="button" class="hx-dial-step-btn" id="hxDialPrev" aria-label="Previous milestone">
               <span class="material-symbols-outlined">west</span>
             </button>
-            <span class="hx-dial-counter" id="hxDialCounter">1 / 5</span>
+            <span class="hx-dial-counter" id="hxDialCounter">1 / 7</span>
             <button type="button" class="hx-dial-step-btn" id="hxDialNext" aria-label="Next milestone">
               <span class="material-symbols-outlined">east</span>
             </button>
@@ -134,11 +134,21 @@
             <span class="node-name">KAPTU · ജനുവരി 1</span>
           </button>
           <button type="button" class="hx-dial-node" role="tab" aria-selected="false" data-idx="3">
+            <span class="node-yr">1939</span>
+            <span class="node-dot" aria-hidden="true"></span>
+            <span class="node-name">PSTA · തിരുകൊച്ചി</span>
+          </button>
+          <button type="button" class="hx-dial-node" role="tab" aria-selected="false" data-idx="4">
+            <span class="node-yr">1991</span>
+            <span class="node-dot" aria-hidden="true"></span>
+            <span class="node-name">GSTU · ആഗസ്റ്റ് 14</span>
+          </button>
+          <button type="button" class="hx-dial-node" role="tab" aria-selected="false" data-idx="5">
             <span class="node-yr">2010</span>
             <span class="node-dot" aria-hidden="true"></span>
             <span class="node-name">KPSTU · മലപ്പുറം</span>
           </button>
-          <button type="button" class="hx-dial-node is-kpsta" role="tab" aria-selected="false" data-idx="4">
+          <button type="button" class="hx-dial-node is-kpsta" role="tab" aria-selected="false" data-idx="6">
             <span class="node-yr">2016</span>
             <span class="node-dot" aria-hidden="true"></span>
             <span class="node-name">KPSTA · കോഴിക്കോട്</span>
@@ -234,9 +244,9 @@
             <a href="#ch-mouthpiece" class="spine-link" data-target="ch-mouthpiece" data-era="era1"><span class="sp-dot"></span><span class="sp-yr">1943</span><span class="sp-lbl">യൂണിയൻ മുഖപത്രം</span></a>
             <a href="#ch-pension" class="spine-link" data-target="ch-pension" data-era="era2"><span class="sp-dot"></span><span class="sp-yr">1955</span><span class="sp-lbl">പെൻഷൻ അനുവദിക്കുന്നു</span></a>
             <a href="#ch-kaptu" class="spine-link" data-target="ch-kaptu" data-era="era2"><span class="sp-dot"></span><span class="sp-yr">1958</span><span class="sp-lbl">കെ.എ.പി.ടി. യൂണിയൻ (KAPTU)</span></a>
-            <a href="#ch-psta" class="spine-link" data-target="ch-psta" data-era="era2"><span class="sp-dot"></span><span class="sp-yr">1954</span><span class="sp-lbl">പി.എസ്.ടി.എ.</span></a>
+            <a href="#ch-psta" class="spine-link" data-target="ch-psta" data-era="era2"><span class="sp-dot"></span><span class="sp-yr">1939</span><span class="sp-lbl">പി.എസ്.ടി.എ.</span></a>
             <a href="#ch-kpstu" class="spine-link" data-target="ch-kpstu" data-era="era2"><span class="sp-dot"></span><span class="sp-yr">2010</span><span class="sp-lbl">കെ.പി.എസ്.ടി.യു. ആവിർഭാവം</span></a>
-            <a href="#ch-gstu" class="spine-link" data-target="ch-gstu" data-era="era2"><span class="sp-dot"></span><span class="sp-yr">1957</span><span class="sp-lbl">സർക്കാർ സ്കൂൾ സംഘടന (GSTU)</span></a>
+            <a href="#ch-gstu" class="spine-link" data-target="ch-gstu" data-era="era2"><span class="sp-dot"></span><span class="sp-yr">1991</span><span class="sp-lbl">സർക്കാർ സ്കൂൾ സംഘടന (GSTU)</span></a>
             <a href="#ch-kpsta" class="spine-link" data-target="ch-kpsta" data-era="era2"><span class="sp-dot"></span><span class="sp-yr">2016</span><span class="sp-lbl">കെ.പി.എസ്.ടി.എ. KPSTA</span></a>
             <a href="#ch-after-state" class="spine-link" data-target="ch-after-state" data-era="era3"><span class="sp-dot"></span><span class="sp-yr">14</span><span class="sp-lbl">സംസ്ഥാനരൂപീകരണത്തിനു ശേഷമുള്ള നേട്ടങ്ങൾ</span></a>
             <a href="#ch-first-pay" class="spine-link" data-target="ch-first-pay" data-era="era3"><span class="sp-dot"></span><span class="sp-yr">1956</span><span class="sp-lbl">ആദ്യ ശമ്പള നിരക്കുകൾ</span></a>
@@ -483,7 +493,8 @@
               <div class="hx-ch-body">
                 <h3>സർക്കാർ സ്കൂൾ സംഘടന (ജി.എസ്.ടി.യു.)</h3>
                 <p>1919 കാലത്ത് വിദ്യാഭ്യാസം, ഗതാഗതം, ആരോഗ്യസംരക്ഷണം എന്നീ മേഖലകളിൽ പ്രവിശ്യ സർക്കാറിന്റെ ചുമതലയായി തീരുമാനിക്കപ്പെട്ടിരുന്നു. ആയതിൻ്റെ അടിസ്ഥാനത്തിൽ മദിരാശി സംസ്ഥാനത്ത് ജില്ലബോർഡുകളും തുടർന്ന് താലൂക്ക് ബോർഡുകളും രൂപീകരിച്ചിരുന്നു. ഇപ്രകാരം മലബാർ ജില്ലയിൽ രൂപീകരിച്ചിരുന്ന മലബാർ ഡിസ്ട്രക്ട് ബോർഡ് പിന്നോക്ക ജനവിഭാഗങ്ങൾക്കും പെൺകുട്ടികൾക്കും വിദ്യാഭ്യാസം നൽകാനുള്ള പദ്ധതി ആസൂത്രണം ചെയ്തിരുന്നു. മലബാറിലുണ്ടായിരുന്ന 4 താലൂക്ക് ബോർഡുകൾ (ചിറക്കൽ-കോട്ടയം, കോഴിക്കോട്-കുറുമ്പ്രനാട്, കോഴിക്കോട്-കുറുമ്പ്രനാട്, ഏറനാട്-വള്ളുവനാട്, പാലക്കാട് പൊന്നാനി) ഈ പ്രവർത്തനങ്ങൾ മികവുറ്റ രീതിയിൽ നടപ്പാക്കുന്നതിന് വ്യാപകമായി എലിമെൻ്ററി സ്കൂളുകൾ സ്ഥാപിച്ചിരുന്നു. ഹൈസ്കൂളുകൾ ഡിസ്ട്രിക്ട് ബോർഡിൻ്റെ കീഴിലായിരുന്നു. ഡിസ്ട്രിക്ട് ബോർഡു സ്കൂളുകളിൽ അദ്ധ്യാപകരെ ബോർഡ് പ്രസിഡൻ്റാണ് നിയമിച്ചിരുന്നത്. ഹെഡ്മാസ്റ്ററുടെ അപേക്ഷയോ പരിശോധന ഉദ്യോഗസ്ഥൻ്റെ ശുപാർശയോ ഉണ്ടെങ്കിൽ പ്രസിഡൻ്റിന് നിയമനം നടത്താമായിരുന്നു. റവന്യൂ വകുപ്പ് ഉദ്യോഗസ്ഥർ, ഗ്രാമത്തിലെ പൗരപ്രധാനികൾ എന്നിവർക്ക് സ്കൂൾ പരിശോധിക്കാൻ അധികാരമുണ്ടായിരുന്നു. ഈ സ്കൂളുകളിലെ അദ്ധ്യാപകർ നേരിട്ട പ്രധാന പ്രശ്നം സ്ഥലംമാറ്റമായിരുന്നു. സ്കൂൾ പരിശോധിക്കാൻ പലർക്കും അധികാരമുണ്ടായിരുന്നതിനാൽ ആർക്കെങ്കിലും ഇഷ്ടക്കേടുണ്ടായാൽ പ്രസിഡന്റിൽ സമ്മർദ്ധം ചെലുത്തി സ്ഥലംമാറ്റം നടത്തിയിരുന്നു. ഇത് വ്യാപകമായി നടന്നുവന്നു. എയ്ഡഡ് സ്കൂൾ അദ്ധ്യാപകരെ അപേക്ഷിച്ച് ബോർഡ് സ്കൂളുകളിലെ അദ്ധ്യാപകരുടെ സേവനവേതന വ്യവസ്ഥകൾ മെച്ചപ്പെട്ടതായിരുന്നു. 30 കളുടെ ആദ്യകാലത്ത് എയ്ഡഡ് സ്കൂൾ അദ്ധ്യാപകർ സംഘടിക്കുകയും ആവശ്യങ്ങൾ നേടിയെടുക്കുകയും ചെയ്തുവന്നപ്പോൾ ബോർഡ് സ്കൂൾ അദ്ധ്യാപകരിലും സംഘടനബോധം വളർന്നുവരികയും 'ബോർഡ് സ്കൂൾ അദ്ധ്യാപക യൂണിയൻ' രൂപപ്പെടുകയും ചെയ്തു. ഏറനാട് താലൂക്കിലെ ആദ്യ ബോർഡ് സ്കൂൾ അദ്ധ്യാപക യൂണിയൻ പ്രസിഡൻ്റ് കോൺഗ്രസ്സ് നേതാവായ മുഹമ്മദ് അബ്ദുറഹ്മാൻ സാഹിബായിരുന്നു. മലബാർ ജില്ലയിൽ സംഘടന രൂപപ്പെട്ടു വന്നപ്പോൾ ആദ്യ മലബാർ ജില്ല പ്രസിഡന്റും അദ്ദേഹമായിരുന്നു. മുൻ മന്ത്രി ടി.ആർ. കുറുപ്പും പിന്നീട് ജില്ല സെക്രട്ടറിയായിരുന്നിട്ടുണ്ട്. 1957 ൽ ഡിസ്ട്രിക്ട് ബോർഡ് പിരിച്ചുവിടപ്പെടുകയും ബോർഡിൻ്റെ കീഴിൽ പ്രവർത്തിച്ച സ്കൂളുകൾ സർക്കാർ ഏറ്റെടുക്കുകയും ചെയ്തു. അങ്ങനെ ബോർഡ് സ്കൂൾ അദ്ധ്യാപകർ സർക്കാർ സ്കൂൾ അദ്ധ്യാപകരായി. ഇതോടെ ബോർഡ് സ്കൂൾ അദ്ധ്യാപക സംഘടന 'ഗവൺമെൻ്റ് പ്രൈമറി സ്കൂൾ അദ്ധ്യാപക സംഘടന'യായി മാറി.</p>
-                <p>മൂന്ന് ദശാബ്ദകാലം കേരളത്തിലെ സർക്കാർ സ്കൂൾ അദ്ധ്യാപകരുടെ ശബ്ദമായി മാറിയ കെ.ജി.പി. ടി.യു., ജി.ജി.ടി.ഒ., എസ്.എസ്.ബി.യു. എന്നീ സംഘടനകൾ ലയിച്ച് ജി.എസ്.ടി.യു. രൂപീകരിച്ചു. കാൽനൂറ്റാണ്ടുകാലം സർക്കാർ സ്കൂൾ അദ്ധ്യാപകരുടെ പടയണിയായി വളർന്നു വന്നു. ജി.എസ്.ടി.യു. വും കേരളത്തിലെ എയ്ഡഡ് സ്കൂൾ അദ്ധ്യാപകരുടെ സേവന വേതന കാര്യങ്ങളിലെ വികാസപരിണാമങ്ങളുടെ നിയന്താവായി മാറിയ കെ.പി.എസ്.ടി.യു. വും യോജിച്ച് പുതിയ സംഘടന രൂപീകരിക്കാൻ 2016 ൽ തീരുമാനമായി.</p>
+                <p>മൂന്ന് ദശാബ്ദകാലം കേരളത്തിലെ സർക്കാർ സ്കൂൾ അദ്ധ്യാപകരുടെ ശബ്ദമായി മാറിയ കേരള ഗവൺമെൻറ് പ്രൈമറി ടീച്ചോഴ്സ് യൂണിയൻ (KGPTU), ഗവൺമെൻ്റ് ഗ്രാജുവേറ്റ് ടീച്ചേഴ്സ് ഓർഗനൈസേഷൻ (GGTO), സർക്കാർ സ്‌കൂൾ ഭാഷാധ്യാപക യുണിയൻ (SSBU ) എന്നീ സംഘടനകൾ 1991 അഗസ്റ്റ് 14 ന് ലയിച്ച് ജി.എസ്.ടി.യു. (GSTU) രൂപീകരിച്ചു കാൽനൂറ്റാണ്ടു കാലം സർക്കാർ സ്കൂൾ അദ്ധ്യാപകരുടെ പടയണിയായി വളർന്നു വന്നു.</p>
+                <p>ജി.എസ്.ടി.യു. വും കേരളത്തിലെ എയ്ഡഡ് സ്കൂൾ അദ്ധ്യാപകരുടെ സേവന വേതന കാര്യങ്ങളിലെ വികാസപരിണാമങ്ങളുടെ നിയന്താവായി മാറിയ കെ.പി.എസ്.ടി.യു. വും യോജിച്ച് പുതിയ സംഘടന രൂപീകരിക്കാൻ 2016 ൽ തീരുമാനമായി.</p>
               </div>
             </article>
 
@@ -505,7 +516,7 @@
                   <span class="lin-arrow">→</span>
                   <button type="button" class="lin-node" data-note="1958 ജനുവരി 1-ന് മലബാർ-കൊച്ചി-തിരുവിതാംകൂർ പ്രൈമറി സംഘടനകൾ ചേർന്ന് KAPTU രൂപീകരിച്ചു." data-go="#ch-kaptu">KAPTU <span>1958</span></button>
                   <span class="lin-arrow">+</span>
-                  <button type="button" class="lin-node" data-note="1939 ATSA → 1954 തിരുകൊച്ചി PSTA → 1962 കേരള PSTA." data-go="#ch-psta">Kerala PSTA</button>
+                  <button type="button" class="lin-node" data-note="1939 ATSA → 1954 തിരുകൊച്ചി PSTA → 1962 കേരള PSTA." data-go="#ch-psta">PSTA <span>1939</span></button>
                   <span class="lin-arrow">→</span>
                   <button type="button" class="lin-node is-orange" data-note="2010 മാർച്ച് 3-6ന് മലപ്പുറത്ത് KAPTU-വും PSTA-യും ലയിച്ച് KPSTU രൂപംകൊണ്ടു." data-go="#ch-kpstu">KPSTU <span>2010</span></button>
                 </div>
@@ -513,9 +524,9 @@
                 <div class="lineage-stream">
                   <button type="button" class="lin-node" data-note="മലബാർ ജില്ലാ ബോർഡ് സ്കൂൾ അദ്ധ്യാപകരെ സംഘടിപ്പിച്ച ബോർഡ് സ്കൂൾ അദ്ധ്യാപക യൂണിയൻ (മുഹമ്മദ് അബ്ദുറഹ്മാൻ സാഹിബ്)." data-go="#ch-gstu">Board Union</button>
                   <span class="lin-arrow">→</span>
-                  <button type="button" class="lin-node" data-note="KGPTU, GGTO, SSBU എന്നീ സർക്കാർ അദ്ധ്യാപക സംഘടനകൾ ലയിച്ച് ജി.എസ്.ടി.യു. പിറന്നു." data-go="#ch-gstu">KGPTU · GGTO · SSBU</button>
+                  <button type="button" class="lin-node" data-note="1991 ആഗസ്റ്റ് 14-ന് KGPTU, GGTO, SSBU എന്നീ സർക്കാർ അദ്ധ്യാപക സംഘടനകൾ ലയിച്ച് ജി.എസ്.ടി.യു. പിറന്നു." data-go="#ch-gstu">KGPTU · GGTO · SSBU</button>
                   <span class="lin-arrow">→</span>
-                  <button type="button" class="lin-node is-orange" data-note="കാൽനൂറ്റാണ്ടുകാലം സർക്കാർ സ്കൂൾ അദ്ധ്യാപകരുടെ ശബ്ദമായി വളർന്ന സംഘടന (GSTU)." data-go="#ch-gstu">GSTU</button>
+                  <button type="button" class="lin-node is-orange" data-note="1991 ആഗസ്റ്റ് 14-ന് രൂപീകരിച്ച് കാൽനൂറ്റാണ്ടുകാലം സർക്കാർ സ്കൂൾ അദ്ധ്യാപകരുടെ ശബ്ദമായി വളർന്ന സംഘടന (GSTU)." data-go="#ch-gstu">GSTU <span>1991</span></button>
                   <span class="lin-arrow">=</span>
                   <button type="button" class="lin-node is-green" data-note="2016 മാർച്ച് 3-5 കോഴിക്കോട് സമ്മേളനത്തിൽ KPSTU + GSTU ലയിച്ച് KPSTA രൂപീകരിച്ചു." data-go="#ch-kpsta">കെ.പി.എസ്.ടി.എ. KPSTA <span>2016</span></button>
                 </div>
@@ -1000,8 +1011,8 @@
     .hx-dial-track {
       position: relative;
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 8px;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
       padding: 6px 0 18px;
     }
     .hx-dial-track::before {
@@ -1785,7 +1796,7 @@
         padding: 16px;
       }
       .hx-dial-track {
-        grid-template-columns: repeat(5, minmax(86px, 1fr));
+        grid-template-columns: repeat(7, minmax(96px, 1fr));
         overflow-x: auto;
       }
       .hx-dial-spotlight {
@@ -1875,6 +1886,18 @@
           title: 'കേരള എയ്ഡഡ് പ്രൈമറി ടീച്ചേഴ്സ് യൂണിയൻ (KAPTU)',
           desc: 'മലബാർ, കൊച്ചി, തിരുവിതാംകൂർ പ്രൈമറി സംഘടനകളെ ഒന്നിപ്പിച്ച് വിദ്യാഭ്യാസ മന്ത്രി ജോസഫ് മുണ്ടശ്ശേരി ഉദ്ഘാടനം ചെയ്തു.',
           target: '#ch-kaptu'
+        },
+        {
+          date: '1939 · കോട്ടയം / തിരുകൊച്ചി',
+          title: 'പി.എസ്.ടി.എ. (ATSA → PSTA)',
+          desc: '1939-ൽ കോട്ടയത്ത് രൂപംകൊണ്ട് ബി.ഐ. ജോസഫിന്റെ നേതൃത്വത്തിൽ ATSA ആയി വളർന്ന് 1954-ൽ PSTA-യും 1962-ൽ കേരള പി.എസ്.ടി.എ.-യും ആയി മാറി.',
+          target: '#ch-psta'
+        },
+        {
+          date: '1991 ആഗസ്റ്റ് 14',
+          title: 'ഗവൺമെൻ്റ് സ്കൂൾ ടീച്ചേഴ്സ് യൂണിയൻ (GSTU)',
+          desc: 'മൂന്ന് ദശാബ്ദക്കാലം സർക്കാർ സ്കൂൾ അദ്ധ്യാപകരുടെ ശബ്ദമായിരുന്ന KGPTU, GGTO, SSBU എന്നീ സംഘടനകൾ ലയിച്ച് ജി.എസ്.ടി.യു. രൂപീകരിച്ചു.',
+          target: '#ch-gstu'
         },
         {
           date: '2010 മാർച്ച് 3–6',
