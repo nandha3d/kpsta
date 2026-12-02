@@ -7,7 +7,7 @@
   <meta name="description" content="Official website of Kerala Pradesh School Teachers' Association (KPSTA), the largest school teachers association in Kerala united for quality education.">
   <link rel="icon" href="<?php echo base_url('public/images/logo.png'); ?>" type="image/png">
   <link rel="shortcut icon" href="<?php echo base_url('public/images/logo.png'); ?>" type="image/png">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;500;600;700;800&family=Noto+Serif+Malayalam:wght@600;700;800&display=swap" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0" />
   <link rel="stylesheet" href="<?php echo base_url('public/css/styles.css?v=' . (file_exists(FCPATH . 'css/styles.css') ? filemtime(FCPATH . 'css/styles.css') : time())); ?>">
   <?php if (!empty($heading_bg_image)): ?>
