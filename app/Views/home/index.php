@@ -298,12 +298,12 @@
       <div class="home-gallery-head">
         <h2 class="section-title">Gallery</h2>
         <div class="home-gallery-nav">
-          <a href="<?php echo base_url('gallery'); ?>" class="gallery-nav-circle prev" aria-label="Previous"></a>
-          <a href="<?php echo base_url('gallery'); ?>" class="gallery-nav-circle next" aria-label="Next"></a>
+          <a href="<?php echo base_url('gallery'); ?>" id="homeGalleryPrev" class="gallery-nav-circle prev" aria-label="Previous"></a>
+          <a href="<?php echo base_url('gallery'); ?>" id="homeGalleryNext" class="gallery-nav-circle next" aria-label="Next"></a>
         </div>
       </div>
 
-      <div class="home-gallery-grid">
+      <div class="home-gallery-grid" id="homeGalleryGrid">
         <?php if(!empty($images)) { foreach(array_slice($images, 0, 5) as $img) { ?>
         <a href="<?php echo base_url('Gallery/singleAlbum/'.$img['guId']); ?>" class="home-gallery-item">
           <div class="home-gallery-thumb">
@@ -313,6 +313,56 @@
         </a>
         <?php } } ?>
       </div>
+      <script>
+        (function () {
+          var strip = document.getElementById('homeGalleryGrid');
+          var prevBtn = document.getElementById('homeGalleryPrev');
+          var nextBtn = document.getElementById('homeGalleryNext');
+          if (!strip) return;
+
+          var paused = false;
+          var resumeTimer = null;
+          function pauseAuto() {
+            paused = true;
+            if (resumeTimer) clearTimeout(resumeTimer);
+            resumeTimer = setTimeout(function () { paused = false; }, 4000);
+          }
+
+          strip.addEventListener('touchstart', pauseAuto, { passive: true });
+          strip.addEventListener('mouseenter', function () { paused = true; });
+          strip.addEventListener('mouseleave', function () { paused = false; });
+
+          function slideBy(dir) {
+            if (strip.scrollWidth <= strip.clientWidth + 4) return false;
+            var card = strip.querySelector('.home-gallery-item');
+            var step = card ? (card.getBoundingClientRect().width + 12) : 160;
+            if (dir > 0 && strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 8) {
+              strip.scrollTo({ left: 0, behavior: 'smooth' });
+            } else if (dir < 0 && strip.scrollLeft <= 8) {
+              strip.scrollTo({ left: strip.scrollWidth, behavior: 'smooth' });
+            } else {
+              strip.scrollBy({ left: dir * step, behavior: 'smooth' });
+            }
+            return true;
+          }
+
+          if (prevBtn) {
+            prevBtn.addEventListener('click', function (e) {
+              if (slideBy(-1)) { e.preventDefault(); pauseAuto(); }
+            });
+          }
+          if (nextBtn) {
+            nextBtn.addEventListener('click', function (e) {
+              if (slideBy(1)) { e.preventDefault(); pauseAuto(); }
+            });
+          }
+
+          setInterval(function () {
+            if (paused || strip.scrollWidth <= strip.clientWidth + 4) return;
+            slideBy(1);
+          }, 3000);
+        })();
+      </script>
     </div>
   </section>
 

@@ -9,7 +9,12 @@
   <link rel="shortcut icon" href="<?php echo base_url('public/images/logo.png'); ?>" type="image/png">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;500;600;700;800&family=Noto+Serif+Malayalam:wght@600;700;800&display=swap" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0" />
-  <link rel="stylesheet" href="<?php echo base_url('public/css/styles.css?v=' . (file_exists(FCPATH . 'css/styles.css') ? filemtime(FCPATH . 'css/styles.css') : time())); ?>">
+  <?php
+    $stylesRel = 'public/css/styles.css';
+    $stylesFile = file_exists(FCPATH . $stylesRel) ? FCPATH . $stylesRel : (file_exists(FCPATH . 'css/styles.css') ? FCPATH . 'css/styles.css' : '');
+    $stylesVer = $stylesFile ? filemtime($stylesFile) : time();
+  ?>
+  <link rel="stylesheet" href="<?php echo base_url($stylesRel . '?v=' . $stylesVer); ?>">
   <?php if (!empty($heading_bg_image)): ?>
   <style>
     /* The hero artwork is reused, heavily washed out, behind the welcome card and footer */

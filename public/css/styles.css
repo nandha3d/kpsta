@@ -3981,30 +3981,33 @@ textarea:focus {
   .news-readmore { font-size: 11px; }
   .poster-card { max-width: 260px; }
 
-  /* Home gallery horizontal strip on mobile */
-  .home-gallery-head { margin-bottom: 18px; }
+  /* Home gallery horizontal strip on mobile/tablet (matches mobile app) */
+  .home-gallery-head { margin-bottom: 16px; }
   .home-gallery-grid {
-    display: flex;
-    flex-wrap: nowrap;
-    overflow-x: auto;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
     overflow-y: hidden;
     gap: 12px;
     margin-left: 0;
     margin-right: 0;
-    padding: 0 4px 8px;
+    padding: 0 2px 8px;
+    scroll-behavior: smooth;
     scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
   }
   .home-gallery-grid::-webkit-scrollbar { display: none; }
   .home-gallery-item {
-    flex: 0 0 46%;
-    min-width: 155px;
-    max-width: 210px;
+    flex: 0 0 144px;
+    width: 144px;
+    min-width: 144px;
+    max-width: 144px;
     scroll-snap-align: start;
   }
-  .home-gallery-thumb img { height: 140px; }
-  .home-gallery-caption { font-size: 13.5px; line-height: 1.3; margin-top: 8px; }
+  .home-gallery-thumb { border-radius: 12px; }
+  .home-gallery-thumb img { height: 178px; border-radius: 12px; }
+  .home-gallery-caption { font-size: 13px; line-height: 1.3; margin-top: 8px; text-align: center; }
   .gallery-nav-circle { width: 36px; height: 36px; }
   .gallery-nav-circle::before { width: 16px; }
   .gallery-nav-circle::after { width: 7px; height: 7px; }
