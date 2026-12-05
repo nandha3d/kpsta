@@ -649,10 +649,13 @@ class _ReactionGalleryScreenState extends ConsumerState<ReactionGalleryScreen> {
                                   borderRadius: const BorderRadius.vertical(
                                     top: Radius.circular(15),
                                   ),
-                                  child: AppNetworkImage(
-                                    imageUrl: imageUrl,
-                                    fit: BoxFit.cover,
-                                    alignment: Alignment.topCenter,
+                                  child: Container(
+                                    color: const Color(0xFF0F2C33),
+                                    child: AppNetworkImage(
+                                      imageUrl: imageUrl,
+                                      fit: BoxFit.contain,
+                                      alignment: Alignment.center,
+                                    ),
                                   ),
                                 ),
                                 // Selection Ribbon if currently active

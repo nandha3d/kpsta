@@ -3,25 +3,24 @@
  */
 
 .imgareaselect-border1 {
-	background: url(border-v.gif) repeat-y left top;
+    border-left: 1px dashed rgba(255, 255, 255, 0.9);
 }
 
 .imgareaselect-border2 {
-    background: url(border-h.gif) repeat-x left top;
+    border-top: 1px dashed rgba(255, 255, 255, 0.9);
 }
 
 .imgareaselect-border3 {
-    background: url(border-v.gif) repeat-y right top;
+    border-right: 1px dashed rgba(2, 132, 199, 0.95);
 }
 
 .imgareaselect-border4 {
-    background: url(border-h.gif) repeat-x left bottom;
+    border-bottom: 1px dashed rgba(2, 132, 199, 0.95);
 }
 
 .imgareaselect-border1, .imgareaselect-border2,
 .imgareaselect-border3, .imgareaselect-border4 {
-    filter: alpha(opacity=70);
-	opacity: 0.7;
+    opacity: 0.9;
 }
 
 /* Touch-friendly, modern handles for desktop and mobile */
@@ -61,11 +60,17 @@
 
 .thumbnail-div img#thumbnail {
     display: block;
-    max-width: 100% !important;
+    width: auto !important;
     height: auto !important;
+    max-width: 100% !important;
+    max-height: 300px;
     user-select: none;
     -webkit-user-select: none;
     touch-action: none;
+}
+
+.rg-thumbnail-div > div {
+    position: absolute !important;
 }
 
 .thumbnail_preview_loader {

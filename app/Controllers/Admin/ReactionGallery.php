@@ -16,8 +16,9 @@ class ReactionGallery extends AppController {
         /* loding model */
         $this->load->model("ReactionGallery_model");
 
-        $this->imageWidthThumb = 867;
-        $this->imageHeightThumb = 1221;
+        // Default target dimensions (scale only down cleanly; never slice source bounds)
+        $this->imageWidthThumb = 1600;
+        $this->imageHeightThumb = 1600;
     }
 
     function getSegment3() {
@@ -201,8 +202,8 @@ class ReactionGallery extends AppController {
             exit;
         }
 
-        //check whether  image is change while editing, then upload new image
-        if (isset($_FILES['image']) && $_FILES['image']) {
+        //check whether image is changed while editing, then upload new image
+        if (!empty($_FILES['image']['name']) && (int)($_FILES['image']['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK) {
             $uploadData = $this->uploadImage();
             if (isset($uploadData['code']) && $uploadData['code'] === 'error') {
                 $data['code'] = 'error';
@@ -212,7 +213,7 @@ class ReactionGallery extends AppController {
                 exit;
             }
             $formValues['image'] = $uploadData['file_name'];
-        } else if ($this->input->post("w") > 0) {
+        } else if ($this->input->post('apply_crop') === '1' && (float)$this->input->post("w") > 0) {
             $this->createThumbnail($formInfo['image']);
         }
 
@@ -251,7 +252,7 @@ class ReactionGallery extends AppController {
 
         //upload pdf
         $config['upload_path'] = './' . REACTION_GALLERY_IMAGES;
-        $config['allowed_types'] = 'jpg|jpeg';
+        $config['allowed_types'] = 'jpg|jpeg|png|gif|webp';
         $config['max_size'] = 0;
         $config['encrypt_name'] = TRUE;
         $this->load->library('upload');
@@ -265,68 +266,57 @@ class ReactionGallery extends AppController {
             $uploadData = $this->upload->data();
         }
 
-        $this->createThumbnail($uploadData['file_name']);
+        // Only crop if the user explicitly cropped a sub-region in the UI.
+        // By default, keep the 100% full original poster uncropped.
+        if ($this->input->post('apply_crop') === '1' && (float)$this->input->post('w') > 0 && (float)$this->input->post('h') > 0) {
+            $this->createThumbnail($uploadData['file_name']);
+        }
 
         return $uploadData;
     }
 
     function createThumbnail($fileName) {
         $this->load->library('image_functions');
-        //set form data in variables
-        //X-source -starting point
-        $x1 = (float)$this->input->post("x1");
-        //Y-source -starting point
-        $y1 = (float)$this->input->post("y1");
-        //resizing image width[The image show is left side]
-        $x2 = (float)$this->input->post("x2");
-        //resize image height[The image show is left side]
-        $y2 = (float)$this->input->post("y2");
-        //Selected Thumbnail Area width
-        $w = (float)$this->input->post("w");
-        if (!$w || $w == 0) {
-            $w = $this->imageWidthThumb;
-        }
-        //Selected Thumbnail Area height
-        $h = (float)$this->input->post("h");
-        if (!$h || $h == 0) {
-            $h = $this->imageHeightThumb;
+
+        $x1 = max(0.0, (float)$this->input->post("x1"));
+        $y1 = max(0.0, (float)$this->input->post("y1"));
+        $x2 = (float)$this->input->post("x2"); // rendered image width
+        $y2 = (float)$this->input->post("y2"); // rendered image height
+        $w  = (float)$this->input->post("w");  // rendered selection width
+        $h  = (float)$this->input->post("h");  // rendered selection height
+
+        if ($w <= 0 || $h <= 0 || $x2 <= 0 || $y2 <= 0) {
+            return;
         }
 
-        $thumb_image_location = REACTION_GALLERY_IMAGES . '/' . $fileName;
-        $large_image_location = REACTION_GALLERY_IMAGES . '/' . $fileName;
-
-        //Resize Image
-        $width = $this->image_functions->getWidth($large_image_location);
-        $height = $this->image_functions->getHeight($large_image_location);
-        //Scale the image if it is greater than the width set above
-        if (!$x2 || $x2 == 0) {
-            $x2 = $this->imageWidthThumb;
+        $imageLocation = REACTION_GALLERY_IMAGES . '/' . $fileName;
+        if (!is_file($imageLocation)) {
+            return;
         }
-        if (!$y2 || $y2 == 0) {
-            $y2 = $this->imageHeightThumb;
+
+        $width = (int)$this->image_functions->getWidth($imageLocation);
+        $height = (int)$this->image_functions->getHeight($imageLocation);
+        if ($width <= 0 || $height <= 0) {
+            return;
         }
-        if ($width >= $x2) {
-            $tempVal = $width / $x2;
-            $scale = $x2 / $width;
-        } else {
-            $tempVal = $height / $y2;
-            $scale = 1;
+
+        // Convert rendered coordinates cleanly into full natural source pixels (never truncate to 867px)
+        $srcX = max(0, min($width - 1, (int)round(($x1 / $x2) * $width)));
+        $srcY = max(0, min($height - 1, (int)round(($y1 / $y2) * $height)));
+        $srcW = max(1, min($width - $srcX, (int)round(($w / $x2) * $width)));
+        $srcH = max(1, min($height - $srcY, (int)round(($h / $y2) * $height)));
+
+        // If user selected effectively the whole image (>=98% width and height), keep uncropped
+        if ($srcX <= 2 && $srcY <= 2 && $srcW >= ($width - 4) && $srcH >= ($height - 4)) {
+            return;
         }
-        //Set New width and height for Thumbnail According to Original Image width and Height
-        $w = ($tempVal * $w) < $this->imageWidthThumb ? ($tempVal * $w) : $this->imageWidthThumb;
-        $h = ($tempVal * $h) < $this->imageHeightThumb ? ($tempVal * $h) : $this->imageHeightThumb;
 
-        $x1PercentageTemp = $x1 / $x2;
-        $x1 = ceil($x1PercentageTemp * $width);
+        // Scale down cleanly only if longest side exceeds 1600px, preserving aspect ratio
+        $maxSide = max($this->imageWidthThumb, $this->imageHeightThumb);
+        $longest = max($srcW, $srcH);
+        $scale = ($longest > $maxSide) ? ($maxSide / $longest) : 1.0;
 
-        $y1PercentageTemp = $y1 / $y2;
-        $y1 = ceil($y1PercentageTemp * $height);
-
-        //Starting to create Thumbnail
-        $thumb_width = $this->imageWidthThumb;
-        $scale = $thumb_width / $w;
-        $this->image_functions->resizeThumbnailImage($thumb_image_location, $large_image_location, $w, $h, $x1, $y1, $scale);
-        //End of Thumbnail
+        $this->image_functions->resizeThumbnailImage($imageLocation, $imageLocation, $srcW, $srcH, $srcX, $srcY, $scale);
     }
 
     public function delete() {

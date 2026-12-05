@@ -96,7 +96,19 @@ class Image_functions {
                 case "image/png":
                 case "image/x-png":
                     $source = imagecreatefrompng($image);
+                    imagealphablending($newImage, false);
+                    imagesavealpha($newImage, true);
                     break;
+                case "image/webp":
+                    if (function_exists('imagecreatefromwebp')) {
+                        $source = imagecreatefromwebp($image);
+                        imagealphablending($newImage, false);
+                        imagesavealpha($newImage, true);
+                    }
+                    break;
+            }
+            if (empty($source)) {
+                return false;
             }
             imagecopyresampled($newImage, $source, 0, 0, $start_width, $start_height, $newImageWidth, $newImageHeight, $width, $height);
             switch ($imageType) {
@@ -106,11 +118,16 @@ class Image_functions {
                 case "image/pjpeg":
                 case "image/jpeg":
                 case "image/jpg":
-                    imagejpeg($newImage, $thumb_image_name, 90);
+                    imagejpeg($newImage, $thumb_image_name, 92);
                     break;
                 case "image/png":
                 case "image/x-png":
                     imagepng($newImage, $thumb_image_name);
+                    break;
+                case "image/webp":
+                    if (function_exists('imagewebp')) {
+                        imagewebp($newImage, $thumb_image_name, 92);
+                    }
                     break;
             }
             chmod($thumb_image_name, 0777);
