@@ -27,10 +27,9 @@
     .gallery-grid li { width: calc(33.333% - 13.33px); }
 }
 @media (max-width: 767px) {
-    .gallery-grid li { width: calc(50% - 10px); }
-}
-@media (max-width: 479px) {
-    .gallery-grid li { width: 100%; }
+    .gallery-grid { gap: 12px; }
+    .gallery-grid li { width: calc(50% - 6px); }
+    .gallery-thumbnail img { height: 150px; }
 }
 .gallery-thumbnail {
     display: block;

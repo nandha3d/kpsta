@@ -3981,11 +3981,30 @@ textarea:focus {
   .news-readmore { font-size: 11px; }
   .poster-card { max-width: 260px; }
 
-  /* Home gallery strip */
+  /* Home gallery horizontal strip on mobile */
   .home-gallery-head { margin-bottom: 18px; }
-  .home-gallery-grid { grid-template-columns: repeat(2, 1fr); column-gap: 14px; row-gap: 20px; }
+  .home-gallery-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    gap: 12px;
+    margin-left: 0;
+    margin-right: 0;
+    padding: 0 4px 8px;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .home-gallery-grid::-webkit-scrollbar { display: none; }
+  .home-gallery-item {
+    flex: 0 0 46%;
+    min-width: 155px;
+    max-width: 210px;
+    scroll-snap-align: start;
+  }
   .home-gallery-thumb img { height: 140px; }
-  .home-gallery-caption { font-size: 14px; margin-top: 10px; }
+  .home-gallery-caption { font-size: 13.5px; line-height: 1.3; margin-top: 8px; }
   .gallery-nav-circle { width: 36px; height: 36px; }
   .gallery-nav-circle::before { width: 16px; }
   .gallery-nav-circle::after { width: 7px; height: 7px; }
@@ -4150,9 +4169,13 @@ textarea:focus {
   .brand-lockup { width: 205px; }
   .hero-title, .home-hero .hero-title { font-size: 28px; }
   .hero-subtitle { font-size: 16px; }
-  .grid-bearers,
-  .home-gallery-grid, .gallery-grid {
+  .grid-bearers {
     grid-template-columns: 1fr;
+  }
+  .gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 10px;
+    row-gap: 16px;
   }
   .bearer-photo-wrapper { max-width: 240px; }
   /* Home strip stays three-up; clean square uncropped photo frames & matching mobile app pills */
