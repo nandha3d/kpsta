@@ -46,7 +46,7 @@ class Pdf extends TCPDF {
             $this->SetFont('helvetica', 'B', 14);
 //            $this->SetTopMargin(20);
             // Set font
-            $this->Cell(0, 1, 'KERALA PRADESH SCHOOL TEACHERS’ ASSOCIATION', 0, false, 'C', 0, '', 0, false, 'M', 'M');
+            $this->Cell(0, 1, "KERALA PRADESH SCHOOL TEACHERS' ASSOCIATION", 0, false, 'C', 0, '', 0, false, 'M', 'M');
             $this->Ln(6);
             $this->SetFont('helvetica', 'B', 11);
             $this->Cell(0, 30, 'Affiliated to AIPTF, AIFTO & Education International', 0, false, 'C', 0, '', 0, false, 'M', 'M');
@@ -65,7 +65,7 @@ class Pdf extends TCPDF {
             $this->SetFont('helvetica', 'B', 14);
 //            $this->Cell(0, 15, 'Other pages header text', 0, false, 'C', 0, '', 0, false, 'M', 'M');
         }
-        $this->SetFont('helvetica', ' ', 8);
+        $this->SetFont('helvetica', '', 8);
         $this->Cell(160, 0, 'Date:', 0, false, 'R', 0, '', 0, false, 'M', 'M');
         $this->Cell(172, 0, date('d-m-Y h:i A', time()), 0, false, 'L', 0, '', 0, false, 'M', 'M');
         $this->Ln(2);
@@ -108,7 +108,7 @@ class Pdf extends TCPDF {
         }
         $this->Ln();
         $this->CI = & get_instance();
-        $this->Cell(0, 0, $this->CI->session->userdata("groupName") . ' [' . $this->CI->session->userdata("officeName") . ']', 0, false, 'C', 0, '', 0, false, 'T', 'M');
+        $this->Cell(0, 0, ($this->CI->session->userdata("groupName") ?? '') . ' [' . ($this->CI->session->userdata("officeName") ?? '') . ']', 0, false, 'C', 0, '', 0, false, 'T', 'M');
         // Page number
         $this->Cell(0, 10, 'Page ' . $this->getAliasNumPage() . '/' . $this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
     }

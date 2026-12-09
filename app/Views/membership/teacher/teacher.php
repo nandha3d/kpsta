@@ -381,7 +381,7 @@
                     <div class="col-md-12">
                         <form class="form-horizontal  " >
                             <div class="form-group">
-                                <label class="control-label col-sm-3" id="label-office-process" ><?php echo $reg['officeLabel'] ?></label>
+                                <label class="control-label col-sm-3" id="label-office-process" ><?php echo $reg['officeLabel'] ?? ''; ?></label>
                                 <div class="col-sm-7">
                                     <?php echo form_dropdown('office_id', $officeSelect, '', 'class="form-control select2 " id="select2-office-process" style="width: 100%;"  required= "required" '); ?>
                                 </div>
@@ -414,7 +414,7 @@
                     <div class="col-md-12">
                         <form class="form-horizontal  " >
                             <div class="form-group">
-                                <label class="control-label col-sm-3" id="label-office-process" ><?php echo $reg['officeLabel'] ?></label>
+                                <label class="control-label col-sm-3" id="label-office-process" ><?php echo $reg['officeLabel'] ?? ''; ?></label>
                                 <div class="col-sm-7">
                                     <?php echo form_dropdown('office_id', $officeSelect, '', 'class="form-control select2 " id="select2-office-process" style="width: 100%;"  required= "required" '); ?>
                                 </div>
@@ -427,7 +427,7 @@
             <div class="modal-footer text-center">
 
                 <button type="button" class="btn btn-primary" data-dismiss="modal">Cancel</button>
-                <button type="submit" class="btn btn-danger confirm"  style="margin-right: 5px; margin-left: 5px;" data-href="<?php echo base_url('membership/teacher/generate_pdf') ?>">Delete</button>
+                <button type="submit" class="btn btn-primary confirm" style="margin-right: 5px; margin-left: 5px;" data-group_view="6" data-href="<?php echo base_url('membership/teacher/generate_pdf') ?>">Generate</button>
             </div>
         </div>
     </div>

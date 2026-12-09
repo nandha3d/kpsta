@@ -43,7 +43,7 @@
                         </td>
                         <td width="14%"><?php echo date('d-m-Y', strtotime($news['created_at'])) ?></td>
                         <td width="8%">
-                            <div class="btn-group publish modern-status-toggle" data-toggle="buttons">
+                            <div class="btn-group publish modern-status-toggle" data-toggle="buttons" data-href="<?php echo base_url('admin/news/publish'); ?>">
                                 <label class="btn <?php echo ($news['publish'] == 1) ? 'active' : '' ?>" data-active-class="success">
                                     <input type="radio" name="publish" value="1"  data-id="<?php echo $news['id'] ?>"><span>Yes</span>
                                 </label>

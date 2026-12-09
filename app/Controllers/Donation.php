@@ -32,7 +32,6 @@ class Donation extends PublicController {
     }
 
     public function createForm($formValues= []) {
-        $db = $this->load->database('dbname');
         $data['designationSelect'] = $this->createSelectDropDown($this->Donation_model->getDesignation(), 'name', '--SELECT DESIGNATION --');
         $data['districtSelect'] = $this->createSelectDropDown($this->Donation_model->getDistrict(), 'name', '--SELECT DISTRICT --');
        
@@ -47,7 +46,6 @@ class Donation extends PublicController {
         //validation FALSE
         if ($this->form_validation->run() == FALSE) {
             $data['code'] = 'error';
-            $url = base_url('donation/form');
             $data['form'] = $this->createForm($formValues);
             echo json_encode($data);
             exit;

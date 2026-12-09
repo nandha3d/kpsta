@@ -298,8 +298,14 @@ class MembershipController extends AppController
     }
 
     function getGroupOfficeId($getGroupIdDefault = false, $getOfficeIdDefault = false) {
-        $getGroupId = $this->input->get('group');
-        $getofficeId = $this->input->get('office');
+        $getGroupId = trim((string) $this->input->get('group'));
+        $getofficeId = trim((string) $this->input->get('office'));
+        if ($getGroupId === 'undefined' || $getGroupId === 'null' || $getGroupId === '') {
+            $getGroupId = 0;
+        }
+        if ($getofficeId === 'undefined' || $getofficeId === 'null' || $getofficeId === '') {
+            $getofficeId = 0;
+        }
         $group = $this->aauthGroup_model->getAllGroup();
         $groupDropDown = $this->createSelectDropDown($group, 'name');
         if ($getGroupIdDefault) {
@@ -311,10 +317,10 @@ class MembershipController extends AppController
             } else {
                 $getGroupId = key($groupDropDown);
             }
-            $getofficeId = $getofficeId;
         } else {
-            if (!in_array($getGroupId, array_flip($groupDropDown))) {
-                die('you are dead');
+            if (!isset($groupDropDown[$getGroupId]) || (string) $getGroupId === '') {
+                $getGroupId = 0;
+                $getofficeId = 0;
             }
         }
 

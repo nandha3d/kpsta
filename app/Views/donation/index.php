@@ -22,7 +22,7 @@
         <div class="payment__wrapper">
           <div class="payment__content flex__item">
             <div class="logo">
-              <img src="./public/images/payment/logo.png" alt="Logo" width="250px" />
+              <img src="<?php echo base_url(); ?>public/images/payment/logo.png" alt="Logo" width="250px" />
             </div>
             <br />
             <br />
@@ -45,7 +45,7 @@
             <div class="share">
               <a href="">
                 <img
-                  src="./public/images/payment/facebook.png"
+                  src="<?php echo base_url(); ?>public/images/payment/facebook.png"
                   alt="Facebook"
                   title="Share Facebook"
                   height="45"
@@ -54,7 +54,7 @@
               </a>
               <a href="">
                 <img
-                  src="./public/images/payment/whatsapp.png"
+                  src="<?php echo base_url(); ?>public/images/payment/whatsapp.png"
                   alt="Whatsapp"
                   title="Share Whatsapp"
                   height="45"
@@ -63,7 +63,7 @@
               </a>
               <a href="">
                 <img
-                  src="./public/images/payment/twitter.png"
+                  src="<?php echo base_url(); ?>public/images/payment/twitter.png"
                   alt="Twitter"
                   title="Share Twitter"
                   height="45"

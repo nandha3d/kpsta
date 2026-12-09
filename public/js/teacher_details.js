@@ -334,18 +334,20 @@ $('#download-modal').off().on('show.bs.modal', function (e) {
 
 
 function downloadPdf(_group, _office, href, _groupView) {
-    var search = $('input[name="search"]').val();
-    if (!_group) {
-        var _group = $('#group-search').select2("val");
+    var search = $('input[name="search"]').val() || '';
+    if (!_group || _group === 'undefined' || _group === 'null') {
+        _group = $('#group-search').select2("val") || '';
     }
-    if (!_office) {
-        var _office = $('#office-search').select2("val");
+    if (!_office || _office === 'undefined' || _office === 'null') {
+        _office = $('#office-search').select2("val") || '';
     }
-    var _view = $('input[name="view_type"]:checked').val();
-//    var _groupView = $(".download").data('group_view');
-    var _year = $('#year-search').select2("val");
+    var _view = $('input[name="view_type"]:checked').val() || 1;
+    if (!_groupView || _groupView === 'undefined' || _groupView === 'null') {
+        _groupView = 6;
+    }
+    var _year = $('#year-search').select2("val") || '';
 
-    window.open(href + '?office=' + _office + '&group=' + _group + '&search=' + search + '&view=' + _view + '&group_view=' + _groupView + '&year=' + _year, '_blank');
+    window.open(href + '?office=' + encodeURIComponent(_office) + '&group=' + encodeURIComponent(_group) + '&search=' + encodeURIComponent(search) + '&view=' + encodeURIComponent(_view) + '&group_view=' + encodeURIComponent(_groupView) + '&year=' + encodeURIComponent(_year), '_blank');
 }
 
 

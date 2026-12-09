@@ -1,11 +1,12 @@
 $("body").on('change', 'table input[name="publish"]', function () {
     var publish = $(this).val();
     var _label = $(this).closest('label');
+    var publishUrl = $(this).closest('.publish, .btn-group').data('href') || 'whats_new/publish';
     $(_label).addClass('disabled');
     $(_label).find('span').remove();
     $(_label).append('<i class="fa fa-spinner fa-spin"></i>');
     $.ajax({
-        url: 'news/publish',
+        url: publishUrl,
         type: 'POST',
         dataType: 'json',
         data: {'_id': $(this).data('id'), 'publish': publish},

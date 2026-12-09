@@ -176,10 +176,11 @@ class Teacher_model extends MembershipModel {
             $this->db->where(array("tr.year" => $param['year']));
         }
         
-        if(isset($param['view']) && $param['view'] == 10) {
-            $this->db->where("tdel.deleted_year =". $param['year']);
-        }else{
-            $this->db->where("( tdel.deleted_year IS NULL OR tdel.deleted_year !=". $param['year'] .")");
+        $year = !empty($param['year']) ? (int) $param['year'] : (int) date('Y');
+        if (isset($param['view']) && $param['view'] == 10) {
+            $this->db->where("tdel.deleted_year = " . $year);
+        } else {
+            $this->db->where("( tdel.deleted_year IS NULL OR tdel.deleted_year != " . $year . " )");
         }
         
     }
@@ -208,8 +209,8 @@ class Teacher_model extends MembershipModel {
         $this->db->join("teacher_designation td", "td.id  = tr.designation_id ", 'left');
 
         $this->loadCondition($param);
-        $this->db->order_by('td.position, t.id');
-        $this->db->group_by('tr.designation_id');
+        $this->db->order_by('td.position, tr.designation_id');
+        $this->db->group_by('tr.designation_id, td.name, td.position');
         $query = $this->db->get();
         if ($query->num_rows() > 0) {
             return $query->result_array();
@@ -227,7 +228,7 @@ class Teacher_model extends MembershipModel {
 
         $this->loadCondition($param);
         $this->db->order_by('d.name');
-        $this->db->group_by('d.id');
+        $this->db->group_by('d.id, d.name');
         $query = $this->db->get();
         if ($query->num_rows() > 0) {
             return $query->result_array();
@@ -245,7 +246,7 @@ class Teacher_model extends MembershipModel {
 
         $this->loadCondition($param);
         $this->db->order_by('ed.name, sd.name');
-        $this->db->group_by('sd.id');
+        $this->db->group_by('sd.id, sd.name, ed.name');
         $query = $this->db->get();
         if ($query->num_rows() > 0) {
             return $query->result_array();
@@ -263,7 +264,7 @@ class Teacher_model extends MembershipModel {
 
         $this->loadCondition($param);
         $this->db->order_by('b.name, s.name');
-        $this->db->group_by('s.id');
+        $this->db->group_by('s.id, s.name, b.name');
         $query = $this->db->get();
         if ($query->num_rows() > 0) {
             return $query->result_array();
@@ -283,7 +284,7 @@ class Teacher_model extends MembershipModel {
         $query = $this->db->get();
         $result = $query->row(0, 'array');
 
-        return $result['count'];
+        return isset($result['count']) ? (int) $result['count'] : 0;
     }
 
     public function getDashboard($param) {

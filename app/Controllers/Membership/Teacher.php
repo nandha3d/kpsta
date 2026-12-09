@@ -285,8 +285,20 @@ class Teacher extends MembershipController {
         $data['teacher_type'] = $this->input->post('teacher_type[]');
         $data['adhyapaka_sabdham'] = $this->input->post('adhyapaka_sabdham[]');
 
-        if (!is_array($data['name'])) {
-            $data['name'] = $data['designation'] = $data['mobile'] = array('');
+        if (!is_array($data['name']) || empty($data['name'])) {
+            $data['name'] = array('');
+        }
+        if (!is_array($data['designation'])) {
+            $data['designation'] = array();
+        }
+        if (!is_array($data['mobile'])) {
+            $data['mobile'] = array();
+        }
+        if (!is_array($data['teacher_type'])) {
+            $data['teacher_type'] = array();
+        }
+        if (!is_array($data['adhyapaka_sabdham'])) {
+            $data['adhyapaka_sabdham'] = array();
         }
 
         $insertData = array();
@@ -299,12 +311,12 @@ class Teacher extends MembershipController {
 
             $insertData[] = array(
                 'school_id' => $this->input->post('school'),
-                'name' => $data['name'][$key],
-                'designation_id' => $data['designation'][$key],
-                'mobile' => $data['mobile'][$key],
-                'teacher_type' => $data['teacher_type'][$key],
+                'name' => $data['name'][$key] ?? '',
+                'designation_id' => $data['designation'][$key] ?? '',
+                'mobile' => $data['mobile'][$key] ?? '',
+                'teacher_type' => $data['teacher_type'][$key] ?? '',
                 'created_at' => date("Y-m-d H:i:s"),
-                'adhyapaka_sabdham_subscriber' => isset($data['adhyapaka_sabdham'][$key]) ? 1 : 0,
+                'adhyapaka_sabdham_subscriber' => !empty($data['adhyapaka_sabdham'][$key]) ? 1 : 0,
                 'created_by' => $this->session->userdata('id'),
                 'updated_by' => $this->session->userdata('id')
             );
@@ -315,7 +327,8 @@ class Teacher extends MembershipController {
 
 
 
-        if ($this->form_validation->run() == TRUE) {
+        $isPost = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? '')) === 'POST';
+        if ($isPost && $this->form_validation->run() == TRUE) {
             $insert = $this->Teacher_model->insertBatch($insertData);
             if ($insert) {
                 if (count($insertData) > 1) {
@@ -538,7 +551,6 @@ class Teacher extends MembershipController {
 //        $data['count'] = $this->Teacher_model->getConsolidatedCount($param);
 //        $data['designatioCount'] = $this->Teacher_model->getDesignationCount($param);
 //        $data['schoolCount'] = $this->School_model->getSchoolTypeCount($param);
-        ob_start();
         $data['fileName'] = 'Members_list_' . date('Y-m-d') . '.pdf';
 //        $this->load->view('membership/teacher/download/pdf', $data, TRUE);
         $pdf = new Pdf('P', 'mm', 'A4', true, 'UTF-8', false);
@@ -596,7 +608,7 @@ class Teacher extends MembershipController {
         $pdf->SetTextColor(0);
         $pdf->SetDrawColor(0, 0, 0);
         $pdf->SetLineWidth(0.1);
-        $pdf->SetFont('', ' ', '10');
+        $pdf->SetFont('', '', '10');
 // Header
         $w = array(30, 30, 40, 32, 27, 31);
         $num_headers = count($header);
@@ -639,32 +651,38 @@ class Teacher extends MembershipController {
             $tbl .= '<th style="border:1px solid #e3e3e3" width="' . $headerWidth[$i] . '%"  ><b>' . $header[$i] . '</b></th>';
         }
         $tbl .= '</tr>';
-        foreach ($data['data'] as $key => $row) {
-            if ($subDistId != $row['subDistId']) {
-                $tbl .= '<tr><td style="border:1px solid #e3e3e3" align="center" colspan="' . $num_headers . '"><b> SUB DISTRICT : ' . $row['subDist'] . '</b></td></tr>';
-                $subDistId = $row['subDistId'];
-            }
-            $tbl .= '<tr >';
-            $tbl .= '<td style="border:1px solid #e3e3e3">' . ++$key . '</td>';
-            $tbl .= '<td style="border:1px solid #e3e3e3">' . $row['name'] . '</td>';
-            $tbl .= '<td style="border:1px solid #e3e3e3">' . $row['designation'] . '</td>';
-            $tbl .= '<td style="border:1px solid #e3e3e3">' . $row['mobile'] . '</td>';
-            $tbl .= '<td style="border:1px solid #e3e3e3">' . $row['school'] . '</td>';
-            $tbl .= '<td style="border:1px solid #e3e3e3">' . $row['branch'] . '</td>';
+        if (!empty($data['data'])) {
+            foreach ($data['data'] as $key => $row) {
+                $rowSubDistId = $row['subDistId'] ?? '';
+                if ($subDistId != $rowSubDistId) {
+                    $subDistName = htmlspecialchars((string) ($row['subDist'] ?? ''), ENT_QUOTES, 'UTF-8');
+                    $tbl .= '<tr><td style="border:1px solid #e3e3e3" align="center" colspan="' . $num_headers . '"><b> SUB DISTRICT : ' . $subDistName . '</b></td></tr>';
+                    $subDistId = $rowSubDistId;
+                }
+                $tbl .= '<tr >';
+                $tbl .= '<td style="border:1px solid #e3e3e3">' . ++$key . '</td>';
+                $tbl .= '<td style="border:1px solid #e3e3e3">' . htmlspecialchars((string) ($row['name'] ?? ''), ENT_QUOTES, 'UTF-8') . '</td>';
+                $tbl .= '<td style="border:1px solid #e3e3e3">' . htmlspecialchars((string) ($row['designation'] ?? ''), ENT_QUOTES, 'UTF-8') . '</td>';
+                $tbl .= '<td style="border:1px solid #e3e3e3">' . htmlspecialchars((string) ($row['mobile'] ?? ''), ENT_QUOTES, 'UTF-8') . '</td>';
+                $tbl .= '<td style="border:1px solid #e3e3e3">' . htmlspecialchars((string) ($row['school'] ?? ''), ENT_QUOTES, 'UTF-8') . '</td>';
+                $tbl .= '<td style="border:1px solid #e3e3e3">' . htmlspecialchars((string) ($row['branch'] ?? ''), ENT_QUOTES, 'UTF-8') . '</td>';
 
-            if ($row['teacherType'] == 1) {
-                $value = "Govt";
-            } else {
-                $value = "Aided";
+                if (($row['teacherType'] ?? 0) == 1) {
+                    $value = "Govt";
+                } else {
+                    $value = "Aided";
+                }
+                $tbl .= '<td style="border:1px solid #e3e3e3">' . $value . '</td>';
+                if (($row['adhyapaka_sabdham_subscriber'] ?? 0) == 1) {
+                    $value = "Yes";
+                } else {
+                    $value = "No";
+                }
+                $tbl .= '<td style="border:1px solid #e3e3e3">' . $value . '</td>';
+                $tbl .= '</tr>';
             }
-            $tbl .= '<td style="border:1px solid #e3e3e3">' . $value . '</td>';
-            if ($row['adhyapaka_sabdham_subscriber'] == 1) {
-                $value = "Yes";
-            } else {
-                $value = "No";
-            }
-            $tbl .= '<td style="border:1px solid #e3e3e3">' . $value . '</td>';
-            $tbl .= '</tr>';
+        } else {
+            $tbl .= '<tr><td style="border:1px solid #e3e3e3" align="center" colspan="' . $num_headers . '">No records found</td></tr>';
         }
 
         $tbl .= '</table> ';
@@ -703,7 +721,13 @@ class Teacher extends MembershipController {
 
         $this->consolidationReport($pdf);
 
-        $pdf->Output($data['fileName'], 'I');
+        if (ob_get_length()) {
+            @ob_clean();
+        }
+        return $this->response
+            ->setHeader('Content-Type', 'application/pdf')
+            ->setHeader('Content-Disposition', 'inline; filename="' . $data['fileName'] . '"')
+            ->setBody($pdf->Output($data['fileName'], 'S'));
     }
 
     function generatePdfConsolidated($data = array()) {
@@ -721,7 +745,6 @@ class Teacher extends MembershipController {
 //        $data['count'] = $this->Teacher_model->getConsolidatedCount($param);
 //        $data['designatioCount'] = $this->Teacher_model->getDesignationCount($param);
 //        $data['schoolCount'] = $this->School_model->getSchoolTypeCount($param);
-        ob_start();
         $data['fileName'] = 'Members_list_' . date('Y-m-d') . '.pdf';
 //        $this->load->view('membership/teacher/download/pdf', $data, TRUE);
         $pdf = new Pdf('P', 'mm', 'A4', true, 'UTF-8', false);
@@ -887,14 +910,21 @@ class Teacher extends MembershipController {
         $param['search'] = trim((string)$this->input->get('search'));
         $param['view'] = trim((string)$this->input->get('view'));
         $param['year'] = trim((string)$this->input->get('year'));
-        $param['groupView'] = $this->input->get('group_view') != 'undefined' ? trim((string)$this->input->get('group_view')) : 6;
+        if (empty($param['year'])) {
+            $param['year'] = $this->year;
+        }
+        $rawGroupView = trim((string) $this->input->get('group_view'));
+        if ($rawGroupView === '' || $rawGroupView === 'undefined' || $rawGroupView === 'null' || !in_array((int) $rawGroupView, [static::AAUTH_GROUP_DISTRICT, static::AAUTH_GROUP_SUB_DIST, static::AAUTH_GROUP_SCHOOL], true)) {
+            $param['groupView'] = static::AAUTH_GROUP_SCHOOL;
+        } else {
+            $param['groupView'] = (int) $rawGroupView;
+        }
 
         $structure = $this->consolidationReportStructure($param);
 
         if ($continue) {
             $pdf = $continue;
         }else{
-            ob_start();
             $data['fileName'] = $structure['fileName'] . '_' . date('Y-m-d') . '.pdf';
             $pdf = new Pdf('P', 'mm', 'A4', true, 'UTF-8', false);
             $pdf->viewName = $this->getViewName($param['view']);
@@ -934,7 +964,7 @@ class Teacher extends MembershipController {
         $headerWidth = $structure['headerWidth'];
         $extraHeader = $structure['extraHeader'];
 
-        $pdf->SetFont('', ' ', '10');
+        $pdf->SetFont('', '', '10');
 // Header
         $w = array(30, 30, 40, 32, 27, 31);
         $num_headers = count($header);
@@ -946,23 +976,29 @@ class Teacher extends MembershipController {
         }
         $tbl .= '</tr>';
         $aidedTotal = $govtTotal = $total = 0;
-        foreach ($structure['data'] as $key => $row) {
-            $aidedTotal += $row['aidedMembers'];
-            $govtTotal += $row['govtMembers'];
-            $subtotal = ($row['aidedMembers'] + $row['govtMembers']);
-            $total += $subtotal;
-            $tbl .= '<tr >';
-            $tbl .= '<td style = "border:1px solid #e3e3e3">' . ++$key . '</td>';
-            $tbl .= '<td style = "border:1px solid #e3e3e3">' . $row['name'] . '</td>';
-            $tbl .= '<td style = "border:1px solid #e3e3e3">' . $row['govtMembers'] . '</td>';
-            $tbl .= '<td style = "border:1px solid #e3e3e3">' . $row['aidedMembers'] . '</td>';
-            $tbl .= '<td style = "border:1px solid #e3e3e3">' . $subtotal . '</td>';
-            foreach ($extraHeader as $extra) {
-                if (isset($row[$extra])) {
-                    $tbl .= '<td style = "border:1px solid #e3e3e3">' . $row[$extra] . '</td>';
+        if (!empty($structure['data'])) {
+            foreach ($structure['data'] as $key => $row) {
+                $aidedCount = (int) ($row['aidedMembers'] ?? 0);
+                $govtCount = (int) ($row['govtMembers'] ?? 0);
+                $aidedTotal += $aidedCount;
+                $govtTotal += $govtCount;
+                $subtotal = ($aidedCount + $govtCount);
+                $total += $subtotal;
+                $tbl .= '<tr >';
+                $tbl .= '<td style = "border:1px solid #e3e3e3">' . ++$key . '</td>';
+                $tbl .= '<td style = "border:1px solid #e3e3e3">' . htmlspecialchars((string) ($row['name'] ?? ''), ENT_QUOTES, 'UTF-8') . '</td>';
+                $tbl .= '<td style = "border:1px solid #e3e3e3">' . $govtCount . '</td>';
+                $tbl .= '<td style = "border:1px solid #e3e3e3">' . $aidedCount . '</td>';
+                $tbl .= '<td style = "border:1px solid #e3e3e3">' . $subtotal . '</td>';
+                foreach ($extraHeader as $extra) {
+                    if (isset($row[$extra])) {
+                        $tbl .= '<td style = "border:1px solid #e3e3e3">' . htmlspecialchars((string) $row[$extra], ENT_QUOTES, 'UTF-8') . '</td>';
+                    }
                 }
+                $tbl .= '</tr>';
             }
-            $tbl .= '</tr>';
+        } else {
+            $tbl .= '<tr><td style="border:1px solid #e3e3e3" align="center" colspan="' . $num_headers . '">No records found</td></tr>';
         }
         $tbl .= '<tr >';
         $tbl .= '<td style = "border:1px solid #e3e3e3">Total</td>';
@@ -970,6 +1006,9 @@ class Teacher extends MembershipController {
         $tbl .= '<td style = "border:1px solid #e3e3e3">' . $govtTotal . '</td>';
         $tbl .= '<td style = "border:1px solid #e3e3e3">' . $aidedTotal . '</td>';
         $tbl .= '<td style = "border:1px solid #e3e3e3">' . $total . '</td>';
+        foreach ($extraHeader as $extra) {
+            $tbl .= '<td style = "border:1px solid #e3e3e3"></td>';
+        }
         $tbl .= '</tr>';
 
         $tbl .= '</table> ';
@@ -979,7 +1018,13 @@ class Teacher extends MembershipController {
         $pdf->Ln(10);
 
         if (!$continue) {
-            $pdf->Output($data['fileName'], 'I');
+            if (ob_get_length()) {
+                @ob_clean();
+            }
+            return $this->response
+                ->setHeader('Content-Type', 'application/pdf')
+                ->setHeader('Content-Disposition', 'inline; filename="' . $data['fileName'] . '"')
+                ->setBody($pdf->Output($data['fileName'], 'S'));
         }
     }
 
@@ -1021,7 +1066,16 @@ class Teacher extends MembershipController {
 
                 break;
             default :
-                die('die');
+                $return = array(
+                    'title' => 'Membership School Wise Consolidation Report ' . $param['year'],
+                    'titleSub' => '',
+                    'header' => ['SL.NO', 'Name of School', 'Govt.', 'Aided', 'Total', 'Branch Name'],
+                    'headerWidth' => [10, 40, 10, 10, 10, 20],
+                    'extraHeader' => ['branch'],
+                    'data' => $this->Teacher_model->getConsolidationSchool($param),
+                    'fileName' => 'School_wise_consolidation'
+                );
+                break;
         }
 
         $return['titleSub'] = $this->getTitleSub($param);
@@ -1033,7 +1087,9 @@ class Teacher extends MembershipController {
         $titleSub = '';
         if ($param['groupId'] && $param['officeId']) {
             $officeById = $this->getOfficeById($param['groupId'], $param['officeId']);
-            $titleSub = $officeById['officeSelect']['name'] . ' - ' . $officeById['officeLabel'];
+            if (!empty($officeById['officeSelect']['name'])) {
+                $titleSub = $officeById['officeSelect']['name'] . (!empty($officeById['officeLabel']) ? ' - ' . $officeById['officeLabel'] : '');
+            }
         } else {
             if ($this->aauthGroupId == static::AAUTH_GROUP_STATE) {
                 $titleSub = $this->session->userdata("officeName") . ' - State';
@@ -1065,7 +1121,6 @@ class Teacher extends MembershipController {
         if ($continue) {
             $pdf = $continue;
         }else{
-            ob_start();
             $data['fileName'] = 'Designation_wise_' . date('Y-m-d') . '.pdf';
             $pdf = new Pdf('P', 'mm', 'A4', true, 'UTF-8', false);
             $pdf->viewName = $this->getViewName($param['view']);
@@ -1106,7 +1161,7 @@ class Teacher extends MembershipController {
         $headerWidth = [10, 40, 15, 15, 20];
 
 
-        $pdf->SetFont('', ' ', '10');
+        $pdf->SetFont('', '', '10');
         $num_headers = count($header);
 
         $tbl = '<table cellspacing = "0" cellpadding = "3" border = "0.1" BORDERCOLOR = "#0000FF">';
@@ -1116,18 +1171,25 @@ class Teacher extends MembershipController {
         }
         $tbl .= '</tr>';
         $aidedTotal = $govtTotal = $total = 0;
-        foreach ($result as $key => $row) {
-            $aidedTotal += (int) $row['aidedMembers'];
-            $govtTotal += (int) $row['govtMembers'];
-            $total += (int) $row['designationCount'];
-            $tbl .= '<tr >';
-            $tbl .= '<td style = "border:1px solid #e3e3e3">' . ++$key . '</td>';
-            $tbl .= '<td style = "border:1px solid #e3e3e3">' . $row['designation'] . '</td>';
-            $tbl .= '<td style = "border:1px solid #e3e3e3">' . $row['govtMembers'] . '</td>';
-            $tbl .= '<td style = "border:1px solid #e3e3e3">' . $row['aidedMembers'] . '</td>';
-            $tbl .= '<td style = "border:1px solid #e3e3e3">' . $row['designationCount'] . '</td>';
+        if (!empty($result)) {
+            foreach ($result as $key => $row) {
+                $aidedCount = (int) ($row['aidedMembers'] ?? 0);
+                $govtCount = (int) ($row['govtMembers'] ?? 0);
+                $desigCount = (int) ($row['designationCount'] ?? 0);
+                $aidedTotal += $aidedCount;
+                $govtTotal += $govtCount;
+                $total += $desigCount;
+                $tbl .= '<tr >';
+                $tbl .= '<td style = "border:1px solid #e3e3e3">' . ++$key . '</td>';
+                $tbl .= '<td style = "border:1px solid #e3e3e3">' . htmlspecialchars((string) ($row['designation'] ?? ''), ENT_QUOTES, 'UTF-8') . '</td>';
+                $tbl .= '<td style = "border:1px solid #e3e3e3">' . $govtCount . '</td>';
+                $tbl .= '<td style = "border:1px solid #e3e3e3">' . $aidedCount . '</td>';
+                $tbl .= '<td style = "border:1px solid #e3e3e3">' . $desigCount . '</td>';
 
-            $tbl .= '</tr>';
+                $tbl .= '</tr>';
+            }
+        } else {
+            $tbl .= '<tr><td style="border:1px solid #e3e3e3" align="center" colspan="' . $num_headers . '">No records found</td></tr>';
         }
         $tbl .= '<tr >';
         $tbl .= '<td style = "border:1px solid #e3e3e3">Total</td>';
@@ -1143,7 +1205,13 @@ class Teacher extends MembershipController {
 
         $pdf->Ln(10);
         if (!$continue) {
-            $pdf->Output($data['fileName'], 'I');
+            if (ob_get_length()) {
+                @ob_clean();
+            }
+            return $this->response
+                ->setHeader('Content-Type', 'application/pdf')
+                ->setHeader('Content-Disposition', 'inline; filename="' . $data['fileName'] . '"')
+                ->setBody($pdf->Output($data['fileName'], 'S'));
         }
     }
 

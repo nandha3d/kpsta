@@ -35,12 +35,13 @@ class Gallery extends PublicController {
         $this->load->view('footer');
     }
 
-    public function singleAlbum() {
+    public function singleAlbum($albumId = null) {
 
-        $album['albumId'] = $this->uri->segment(3);
+        $resolvedId = $albumId ?: ($this->uri->segment(3) ?: $this->uri->segment(2));
+        $album['albumId'] = $resolvedId;
         $content['images'] = $this->gallery_model->getAlbumImages($album);
 
-        $albumData = $this->gallery_model->getAllAlbum(['albumId' => $this->uri->segment(3)]);
+        $albumData = $this->gallery_model->getAllAlbum(['albumId' => $resolvedId]);
         if ($albumData) {
             $content['albumData'] = $albumData[0];
         }
