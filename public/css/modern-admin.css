@@ -1022,6 +1022,16 @@ select.form-control { cursor: pointer; appearance: auto; height: 44px !important
   }
 }
 
+.modern-admin-body .note-popover,
+.modern-admin-body > .modal.link-dialog,
+.modern-admin-body > .modal:not(#modal):not(#delete):not(.confirmation-modal) {
+  z-index: 1085 !important;
+}
+.modern-admin-body > .modal.link-dialog .modal-content > form,
+.modern-admin-body > .modal:not(#modal):not(#delete):not(.confirmation-modal) .modal-content {
+  overflow: visible !important;
+}
+
 /* Alerts */
 .alert {
   border-radius: var(--r) !important;
@@ -1503,6 +1513,41 @@ html.pre-collapsed .modern-main-content { margin-left: var(--sidebar-rail-w); }
     min-height: 46px !important;
     font-size: 15px !important;
     font-weight: 700 !important;
+  }
+
+  /* Summernote Link / Image / Video dialogs opened from inside #modal */
+  body > .modal.link-dialog,
+  body > .modal:not(#modal):not(#delete):not(.confirmation-modal) {
+    z-index: 1085 !important;
+    overflow-y: auto !important;
+  }
+  body > .modal.link-dialog .modal-dialog,
+  body > .modal:not(#modal):not(#delete):not(.confirmation-modal) .modal-dialog {
+    margin: 24px auto !important;
+    width: 92% !important;
+    max-width: 460px !important;
+    height: auto !important;
+    min-height: auto !important;
+  }
+  body > .modal.link-dialog .modal-content,
+  body > .modal:not(#modal):not(#delete):not(.confirmation-modal) .modal-content {
+    height: auto !important;
+    min-height: auto !important;
+    max-height: calc(100vh - 48px) !important;
+    border-radius: var(--r-xl) !important;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25) !important;
+  }
+  body > .modal.link-dialog .modal-header,
+  body > .modal.link-dialog .modal-footer,
+  body > .modal:not(#modal):not(#delete):not(.confirmation-modal) .modal-header,
+  body > .modal:not(#modal):not(#delete):not(.confirmation-modal) .modal-footer {
+    position: static !important;
+    z-index: auto !important;
+  }
+  body > .modal.link-dialog .modal-body,
+  body > .modal:not(#modal):not(#delete):not(.confirmation-modal) .modal-body {
+    padding: 18px !important;
+    overflow-y: auto !important;
   }
 }
 

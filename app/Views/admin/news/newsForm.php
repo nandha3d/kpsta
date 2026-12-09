@@ -62,18 +62,9 @@
 
 
 <script type="text/javascript">
-
     $(function () {
-        $('#modal').on('show.bs.modal', function (e) {
-            $('.content-textarea').summernote({
-                height: 150,
-                tabsize: 2,
-            });
-        });
-
-
-        
+        if (typeof initNewsSummernote === 'function' && $('#modal').hasClass('in')) {
+            initNewsSummernote();
+        }
     });
-
-
 </script>

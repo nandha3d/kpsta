@@ -1,3 +1,69 @@
+function destroyNewsSummernote() {
+    var $ta = $('#modal .content-textarea');
+    if ($ta.length && $ta.next('.note-editor').length) {
+        try {
+            $ta.summernote('destroy');
+        } catch (err) {
+            $ta.next('.note-editor').remove();
+            $ta.show();
+        }
+    }
+    $('body > .modal.link-dialog, body > .modal:not(#modal):not(#delete):not(.confirmation-modal), body > .note-popover').remove();
+}
+
+function initNewsSummernote() {
+    var $ta = $('#modal .content-textarea');
+    if (!$ta.length || typeof $.fn.summernote !== 'function') return;
+    destroyNewsSummernote();
+    $ta.summernote({
+        height: 150,
+        tabsize: 2,
+        dialogsInBody: true,
+        dialogsFade: false
+    });
+}
+
+$(function () {
+    $('#modal')
+        .off('show.bs.modal.newsSn')
+        .on('show.bs.modal.newsSn', function (e) {
+            if (e.relatedTarget && $(e.relatedTarget).data('id') === 'new') {
+                destroyNewsSummernote();
+                $('#modal .content-textarea').val('');
+            }
+        })
+        .off('shown.bs.modal.newsSn')
+        .on('shown.bs.modal.newsSn', function () {
+            initNewsSummernote();
+        })
+        .off('hidden.bs.modal.newsSn')
+        .on('hidden.bs.modal.newsSn', function () {
+            destroyNewsSummernote();
+        });
+
+    // Keep Summernote dialogs (Insert Link / Image / Video) above #modal and keep #modal scrollable/focusable
+    $(document)
+        .off('show.bs.modal.snChild')
+        .on('show.bs.modal.snChild', '.modal', function (e) {
+            var $dlg = $(e.target);
+            if ($dlg.is('#modal, #delete, .confirmation-modal')) return;
+            $dlg.css('z-index', 1085);
+            setTimeout(function () {
+                $('.modal-backdrop').last().css('z-index', 1080);
+                // Prevent outer #modal enforceFocus from blocking clicks/typing inside Summernote inputs
+                $(document).off('focusin.bs.modal');
+            }, 0);
+        })
+        .off('hidden.bs.modal.snChild')
+        .on('hidden.bs.modal.snChild', '.modal', function (e) {
+            var $dlg = $(e.target);
+            if ($dlg.is('#modal, #delete, .confirmation-modal')) return;
+            if ($('#modal').hasClass('in')) {
+                $('body').addClass('modal-open');
+            }
+        });
+});
+
 $("body").on('change', 'table input[name="publish"]', function () {
     var publish = $(this).val();
     var _label = $(this).closest('label');
@@ -63,11 +129,8 @@ $("body").on('submit', '#modal #save', function (e) {
                 $('#table-content').find("[data-tr='" + result.lastId + "']").effect("highlight", {color: '#00a65a'}, 2000);
             } else {
                 $(this).closest('form').replaceWith(result.form);
-                // Re-initialize summernote on the new form
-                $('.content-textarea').summernote({
-                    height: 150,
-                    tabsize: 2,
-                });
+                // Re-initialize summernote cleanly on the new form
+                initNewsSummernote();
             }
 
         },
