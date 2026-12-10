@@ -11,7 +11,37 @@ class OrderCircular_model extends Ci3Model {
      * Get common circulars for admin user
      * @return boolean
      */
+    private static bool $schemaChecked = false;
+
+    private function ensureCategoryColumnCapacity(): void {
+        if (self::$schemaChecked) {
+            return;
+        }
+        self::$schemaChecked = true;
+        try {
+            $colQuery = $this->db->query("SHOW FULL COLUMNS FROM order_circular WHERE Field = 'category'");
+            if ($colQuery && $colQuery->num_rows() > 0) {
+                $col = $colQuery->row(0, 'array');
+                if ($col && stripos((string) ($col['Type'] ?? ''), 'varchar') === false) {
+                    $this->db->query("ALTER TABLE order_circular MODIFY category VARCHAR(255) NOT NULL DEFAULT '' COMMENT 'order_circular_category_id'");
+                }
+            }
+            $catColQuery = $this->db->query("SHOW FULL COLUMNS FROM order_circular_category WHERE Field = 'name'");
+            if ($catColQuery && $catColQuery->num_rows() > 0) {
+                $catCol = $catColQuery->row(0, 'array');
+                $type = strtolower((string) ($catCol['Type'] ?? ''));
+                $coll = strtolower((string) ($catCol['Collation'] ?? ''));
+                if (strpos($type, 'varchar(30)') !== false || strpos($coll, 'utf8mb4') === false) {
+                    $this->db->query("ALTER TABLE order_circular_category MODIFY name VARCHAR(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL");
+                }
+            }
+        } catch (\Throwable $e) {
+            // Non-fatal if DB user lacks ALTER privileges
+        }
+    }
+
     public function add($data) {
+        $this->ensureCategoryColumnCapacity();
         unset($data['pdfName']);
         $data['created_at'] = date("Y-m-d H:i:s");
         $data['date'] = implode('-', array_reverse(explode('-', $data['date'])));
@@ -36,8 +66,12 @@ class OrderCircular_model extends Ci3Model {
     }
 
     public function getOrderCircularCategory($param) {
-
-        $query = $this->db->query("SELECT  name, id FROM order_circular_category WHERE id IN ( SELECT DISTINCT category FROM order_circular WHERE type = " . $param['type'] . " AND is_publish = 1 AND is_delete <> 1  ) ORDER BY name ");
+        $type = (int) ($param['type'] ?? 1);
+        $query = $this->db->query(
+            "SELECT DISTINCT c.name, c.id FROM order_circular_category c "
+            . "INNER JOIN order_circular o ON (o.category = c.id OR FIND_IN_SET(c.id, o.category) > 0) "
+            . "WHERE o.type = " . $type . " AND o.is_publish = 1 AND o.is_delete <> 1 ORDER BY c.name"
+        );
 
         if ($query->num_rows() > 0) {
             return $query->result_array();
@@ -103,13 +137,25 @@ class OrderCircular_model extends Ci3Model {
                 }
                 
                 // 2. Fallback by name lookup if categories_list is still empty
-                if (empty($order['categories_list']) && !empty($order['category'])) {
-                    $cleanName = strtolower(trim($order['category']));
-                    if (isset($nameToId[$cleanName])) {
-                        $order['categories_list'][] = array(
-                            'id' => $nameToId[$cleanName],
-                            'name' => $order['category']
-                        );
+                if (empty($order['categories_list'])) {
+                    $fallbackRaw = !empty($order['category']) ? (string)$order['category'] : (string)($order['raw_category'] ?? '');
+                    foreach (explode(',', $fallbackRaw) as $token) {
+                        $cleanToken = trim($token);
+                        if ($cleanToken === '' || $cleanToken === '0') {
+                            continue;
+                        }
+                        $cleanLower = strtolower($cleanToken);
+                        if (isset($nameToId[$cleanLower])) {
+                            $order['categories_list'][] = array(
+                                'id' => $nameToId[$cleanLower],
+                                'name' => $catMap[$nameToId[$cleanLower]]
+                            );
+                        } else if (!ctype_digit($cleanToken)) {
+                            $order['categories_list'][] = array(
+                                'id' => '',
+                                'name' => $cleanToken
+                            );
+                        }
                     }
                 }
             }
@@ -173,15 +219,21 @@ class OrderCircular_model extends Ci3Model {
 
     public function getOrAddCategory($name) {
         $clean = trim((string)$name);
-        if (is_numeric($clean)) {
-            return (int)$clean;
+        if ($clean === '' || $clean === '0') {
+            return 0;
         }
-        $this->db->where('LOWER(name)', strtolower($clean));
+        if (ctype_digit($clean) && (int)$clean > 0) {
+            $existing = $this->getCategoryById((int)$clean);
+            if ($existing) {
+                return (int)$clean;
+            }
+        }
+        $this->db->where('LOWER(name)', mb_strtolower($clean, 'UTF-8'));
         $query = $this->db->get('order_circular_category');
         if ($query->num_rows() > 0) {
-            return $query->row()->id;
+            return (int)$query->row()->id;
         }
-        return $this->categoryAdd(['name' => $clean]);
+        return (int)$this->categoryAdd(['name' => $clean]);
     }
 
     public function getById($id) {
@@ -196,6 +248,7 @@ class OrderCircular_model extends Ci3Model {
     }
 
     public function update($id, $formValues) {
+        $this->ensureCategoryColumnCapacity();
         unset($formValues['id']);
         unset($formValues['pdfName']);
         $formValues['date'] = implode('-', array_reverse(explode('-', $formValues['date'])));
@@ -224,6 +277,7 @@ class OrderCircular_model extends Ci3Model {
     }
 
     public function categoryAdd($data) {
+        $this->ensureCategoryColumnCapacity();
         $data['created_at'] = date("Y-m-d H:i:s");
         $data['created_by'] = (int)($this->session->userdata('id') ?: 0);
 

@@ -2,6 +2,28 @@
 
 //ADD new record and Update record
 $("body").on('submit', '#modal #save', function (e) {
+    // Commit any typed but un-confirmed tag text in Select2 before serializing
+    var $catSelect = $(this).find('.select2-category');
+    if ($catSelect.length) {
+        var $pendingInput = $(this).find('.select2-search__field');
+        var pendingText = $.trim($pendingInput.val() || '');
+        if (pendingText !== '') {
+            $.each(pendingText.split(','), function (_, rawTag) {
+                var tag = $.trim(rawTag);
+                if (!tag) return;
+                var $existing = $catSelect.find('option').filter(function () {
+                    return $.trim($(this).text()).toLowerCase() === tag.toLowerCase() || $.trim($(this).val()).toLowerCase() === tag.toLowerCase();
+                }).first();
+                if ($existing.length) {
+                    $existing.prop('selected', true);
+                } else {
+                    $catSelect.append(new Option(tag, tag, true, true));
+                }
+            });
+            $pendingInput.val('');
+            $catSelect.trigger('change');
+        }
+    }
     var _saveBtn = $('#modal button[type="submit"]');
     $(_saveBtn).find('i').remove();
     $(_saveBtn).prepend('<i class="fa fa-spinner fa-spin"></i>');
@@ -156,12 +178,6 @@ $("body").on('click', '.edit', function (e) {
             if (result.code == 'success') {
                 $(this).dropdown('toggle');
                 $("body .modal-content-form").html(result.form);
-                if ($('.select2-category').length) {
-                    $('.select2-category').select2({
-                        tags: true,
-                        dropdownParent: $('#modal')
-                    });
-                }
                 $('#modal').modal({show: true});
             }
         }
@@ -170,9 +186,10 @@ $("body").on('click', '.edit', function (e) {
 });
 
 $('#modal').on('shown.bs.modal', function () {
-    if ($('.select2-category').length) {
+    if ($('.select2-category').length && !$('.select2-category').hasClass('select2-hidden-accessible')) {
         $('.select2-category').select2({
             tags: true,
+            tokenSeparators: [','],
             dropdownParent: $('#modal')
         });
     }

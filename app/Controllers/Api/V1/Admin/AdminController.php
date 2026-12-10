@@ -267,11 +267,14 @@ class AdminController extends BaseApiController
         $total = (int)$model->getAllByTypeCount($params, false);
 
         $items = array_map(function ($row) {
+            $catNames = !empty($row['categories_list'])
+                ? implode(', ', array_column($row['categories_list'], 'name'))
+                : ($row['category'] ?? '');
             return [
                 'id'          => (int)$row['id'],
                 'title'       => $row['description'] ?? '',
                 'category_id' => !empty($row['raw_category']) ? (int)$row['raw_category'] : null,
-                'category'    => $row['category'] ?? '',
+                'category'    => $catNames,
                 'date'        => $this->formatIsoDate($row['date_unformat'] ?? null) ?: ($row['date'] ?? null),
                 'is_publish'  => (bool)($row['is_publish'] ?? false),
                 'file_url'    => !empty($row['path']) ? $this->formatFileUrl('uploads/order_circular/' . $row['path']) : null,
@@ -326,10 +329,24 @@ class AdminController extends BaseApiController
             }
         }
 
+        $circularModel = model(OrderCircular_model::class);
+        $rawCategory = $json['category_ids'] ?? $json['category_id'] ?? $json['category'] ?? '';
+        $catIds = [];
+        foreach ((is_array($rawCategory) ? $rawCategory : explode(',', (string)$rawCategory)) as $catItem) {
+            $catItem = trim((string)$catItem);
+            if ($catItem !== '' && $catItem !== '0') {
+                $cid = $circularModel->getOrAddCategory($catItem);
+                if ($cid) {
+                    $catIds[] = $cid;
+                }
+            }
+        }
+        $categoryVal = implode(',', array_unique($catIds));
+
         $data = [
             'description' => $title,
             'type'        => (int)$typeVal,
-            'category'    => (int)($json['category_id'] ?? 0),
+            'category'    => $categoryVal,
             'date'        => !empty($json['date']) ? date('Y-m-d', strtotime($json['date'])) : date('Y-m-d'),
             'path'        => $json['path'] ?? '',
             'upload_type' => $json['upload_type'] ?? 'file',
@@ -365,8 +382,20 @@ class AdminController extends BaseApiController
             }
             $update['type'] = (int)$typeVal;
         }
-        if (isset($json['category_id'])) {
-            $update['category'] = (int)$json['category_id'];
+        if (isset($json['category_ids']) || isset($json['category_id']) || isset($json['category'])) {
+            $circularModel = model(OrderCircular_model::class);
+            $rawCategory = $json['category_ids'] ?? $json['category_id'] ?? $json['category'] ?? '';
+            $catIds = [];
+            foreach ((is_array($rawCategory) ? $rawCategory : explode(',', (string)$rawCategory)) as $catItem) {
+                $catItem = trim((string)$catItem);
+                if ($catItem !== '' && $catItem !== '0') {
+                    $cid = $circularModel->getOrAddCategory($catItem);
+                    if ($cid) {
+                        $catIds[] = $cid;
+                    }
+                }
+            }
+            $update['category'] = implode(',', array_unique($catIds));
         }
         if (isset($json['date'])) {
             $update['date'] = date('Y-m-d', strtotime($json['date']));
@@ -483,8 +512,20 @@ class AdminController extends BaseApiController
         if (isset($json['type'])) {
             $update['type'] = (int)$json['type'];
         }
-        if (isset($json['category_id'])) {
-            $update['category'] = (int)$json['category_id'];
+        if (isset($json['category_ids']) || isset($json['category_id']) || isset($json['category'])) {
+            $circularModel = model(OrderCircular_model::class);
+            $rawCategory = $json['category_ids'] ?? $json['category_id'] ?? $json['category'] ?? '';
+            $catIds = [];
+            foreach ((is_array($rawCategory) ? $rawCategory : explode(',', (string)$rawCategory)) as $catItem) {
+                $catItem = trim((string)$catItem);
+                if ($catItem !== '' && $catItem !== '0') {
+                    $cid = $circularModel->getOrAddCategory($catItem);
+                    if ($cid) {
+                        $catIds[] = $cid;
+                    }
+                }
+            }
+            $update['category'] = implode(',', array_unique($catIds));
         }
         if (isset($json['date'])) {
             $update['date'] = date('Y-m-d', strtotime($json['date']));

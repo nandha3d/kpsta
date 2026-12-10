@@ -155,24 +155,34 @@ class OrderCircular extends AppController {
 
     function formValidation() {
         $catInput = $this->input->post('category');
+        $catIds = [];
         if (is_array($catInput)) {
-            $catIds = [];
             foreach ($catInput as $catItem) {
-                $catItem = trim((string)$catItem);
-                if ($catItem !== '') {
-                    $catId = $this->OrderCircular_model->getOrAddCategory($catItem);
+                foreach (explode(',', (string)$catItem) as $part) {
+                    $part = trim($part);
+                    if ($part !== '' && $part !== '0') {
+                        $catId = $this->OrderCircular_model->getOrAddCategory($part);
+                        if ($catId) {
+                            $catIds[] = $catId;
+                        }
+                    }
+                }
+            }
+        } else {
+            foreach (explode(',', (string)$catInput) as $part) {
+                $part = trim($part);
+                if ($part !== '' && $part !== '0') {
+                    $catId = $this->OrderCircular_model->getOrAddCategory($part);
                     if ($catId) {
                         $catIds[] = $catId;
                     }
                 }
             }
-            $categoryVal = implode(',', array_unique($catIds));
-        } else {
-            $catItem = trim((string)$catInput);
-            $categoryVal = $catItem !== '' ? (string)$this->OrderCircular_model->getOrAddCategory($catItem) : '';
         }
+        $categoryVal = implode(',', array_unique(array_filter($catIds)));
 
         if (empty($categoryVal)) {
+            $_POST['category'] = array();
             $this->form_validation->set_rules('category[]', 'Category', 'required');
         }
         $this->form_validation->set_rules('date', 'Date', 'trim|required');

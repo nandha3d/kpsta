@@ -54,11 +54,14 @@ class CircularController extends BaseApiController
         $total = (int)$circularModel->getAllByTypeCount($params, true);
 
         $items = array_map(function ($row) {
+            $catNames = !empty($row['categories_list'])
+                ? implode(', ', array_column($row['categories_list'], 'name'))
+                : ($row['category'] ?? '');
             return [
                 'id'            => (int)($row['id'] ?? 0),
                 'title'         => $row['description'] ?? '',
                 'category_id'   => !empty($row['raw_category']) ? (int)$row['raw_category'] : null,
-                'category_name' => $row['category'] ?? '',
+                'category_name' => $catNames,
                 'date'          => $this->formatIsoDate($row['date_unformat'] ?? null) ?: ($row['date'] ?? null),
                 'upload_type'   => $row['upload_type'] ?? 'file',
                 'file_url'      => !empty($row['path']) ? $this->formatFileUrl('uploads/order_circular/' . $row['path']) : null,

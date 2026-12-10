@@ -31,7 +31,13 @@
                                 </td>
 
                                 <td  class="text-ellipsis"><?php echo $row['description'] ?></td>
-                                <td><?php echo $row['category'] ?></td>
+                                <td><?php
+                                    if (!empty($row['categories_list'])) {
+                                        echo htmlspecialchars(implode(', ', array_column($row['categories_list'], 'name')), ENT_QUOTES, 'UTF-8');
+                                    } else {
+                                        echo htmlspecialchars((string) ($row['category'] ?? ''), ENT_QUOTES, 'UTF-8');
+                                    }
+                                ?></td>
                                 <td>
                                     <?php if ($row['upload_type'] == "file") { ?>
                                         <label class="btn btn-xs btn-success">pdf</label>
