@@ -212,16 +212,15 @@ class Teacher extends MembershipController {
     }
 
     function formValidation() {
-//        if (static::AAUTH_GROUP_BRANCH != $this->aauthGroupId) {
-//            $branchId = $this->input->post('branch');
-//        }
-        $this->form_validation->set_rules('branch', 'Branch', 'trim|required');
+        if (static::AAUTH_GROUP_BRANCH != $this->aauthGroupId) {
+            $this->form_validation->set_rules('branch', 'Branch', 'trim|required');
+        }
         $this->form_validation->set_rules('school', 'School', 'trim|required|is_natural_no_zero');
 
         $this->form_validation->set_rules('name', 'Name', 'trim|required');
         $this->form_validation->set_rules('designation', 'Designation', 'trim|required|is_natural_no_zero');
         $this->form_validation->set_rules('mobile', 'Phone no', 'trim');
-        $this->form_validation->set_rules('teacher_type', 'Phone no', 'trim|required');
+        $this->form_validation->set_rules('teacher_type', 'Teacher Type', 'trim|required|is_natural_no_zero');
 
         $this->form_validation->set_message('is_natural_no_zero', 'The %s is required');
 
@@ -233,7 +232,7 @@ class Teacher extends MembershipController {
             'mobile' => $this->input->post('mobile'),
             'school' => $this->input->post('school'),
             'teacher_type' => $this->input->post('teacher_type'),
-            'adhyapaka_sabdham_subscriber' => $this->input->post('adhyapaka_sabdham'),
+            'adhyapaka_sabdham_subscriber' => $this->input->post('adhyapaka_sabdham') ? 1 : 0,
         ];
 
 
@@ -279,11 +278,11 @@ class Teacher extends MembershipController {
 
         $data['branch'] = $this->input->post('branch');
         $data['school'] = $this->input->post('school');
-        $data['name'] = $this->input->post('name[]');
-        $data['designation'] = $this->input->post('designation[]');
-        $data['mobile'] = $this->input->post('mobile[]');
-        $data['teacher_type'] = $this->input->post('teacher_type[]');
-        $data['adhyapaka_sabdham'] = $this->input->post('adhyapaka_sabdham[]');
+        $data['name'] = $this->input->post('name');
+        $data['designation'] = $this->input->post('designation');
+        $data['mobile'] = $this->input->post('mobile');
+        $data['teacher_type'] = $this->input->post('teacher_type');
+        $data['adhyapaka_sabdham'] = $this->input->post('adhyapaka_sabdham');
 
         if (!is_array($data['name']) || empty($data['name'])) {
             $data['name'] = array('');
@@ -301,34 +300,40 @@ class Teacher extends MembershipController {
             $data['adhyapaka_sabdham'] = array();
         }
 
-        $insertData = array();
         foreach ($data['name'] as $key => $row) {
             $this->form_validation->set_rules('name[' . $key . ']', 'Name', 'trim|required');
             $this->form_validation->set_rules('designation[' . $key . ']', 'Designation', 'trim|required|is_natural_no_zero');
             $this->form_validation->set_rules('mobile[' . $key . ']', 'Phone no', 'trim');
             $this->form_validation->set_rules('teacher_type[' . $key . ']', 'Teacher type', 'trim|required|is_natural_no_zero');
-
-
-            $insertData[] = array(
-                'school_id' => $this->input->post('school'),
-                'name' => $data['name'][$key] ?? '',
-                'designation_id' => $data['designation'][$key] ?? '',
-                'mobile' => $data['mobile'][$key] ?? '',
-                'teacher_type' => $data['teacher_type'][$key] ?? '',
-                'created_at' => date("Y-m-d H:i:s"),
-                'adhyapaka_sabdham_subscriber' => !empty($data['adhyapaka_sabdham'][$key]) ? 1 : 0,
-                'created_by' => $this->session->userdata('id'),
-                'updated_by' => $this->session->userdata('id')
-            );
         }
 
         $this->form_validation->set_message('is_natural_no_zero', 'The %s is required');
 
-
-
-
         $isPost = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? '')) === 'POST';
         if ($isPost && $this->form_validation->run() == TRUE) {
+            $data['branch'] = $this->input->post('branch');
+            $data['school'] = $this->input->post('school');
+            $data['name'] = $this->input->post('name') ?: array();
+            $data['designation'] = $this->input->post('designation') ?: array();
+            $data['mobile'] = $this->input->post('mobile') ?: array();
+            $data['teacher_type'] = $this->input->post('teacher_type') ?: array();
+            $data['adhyapaka_sabdham'] = $this->input->post('adhyapaka_sabdham') ?: array();
+
+            $insertData = array();
+            foreach ($data['name'] as $key => $row) {
+                $insertData[] = array(
+                    'school_id' => (int) ($data['school'] ?? 0),
+                    'name' => trim((string) $row),
+                    'designation_id' => (int) ($data['designation'][$key] ?? 0),
+                    'mobile' => trim((string) ($data['mobile'][$key] ?? '')),
+                    'teacher_type' => (int) ($data['teacher_type'][$key] ?? 0),
+                    'created_at' => date("Y-m-d H:i:s"),
+                    'adhyapaka_sabdham_subscriber' => !empty($data['adhyapaka_sabdham'][$key]) ? 1 : 0,
+                    'created_by' => $this->session->userdata('id'),
+                    'updated_by' => $this->session->userdata('id')
+                );
+            }
+
             $insert = $this->Teacher_model->insertBatch($insertData);
             if ($insert) {
                 if (count($insertData) > 1) {

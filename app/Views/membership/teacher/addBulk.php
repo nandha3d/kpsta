@@ -117,11 +117,11 @@
                                                 </div>
                                             </div>
 
-                                            <?php $checked = (isset($adhyapaka_sabdham[$key]) && $adhyapaka_sabdham[$key] ) ? 'checked="checked"' : '' ?>
+                                            <?php $checked = (!empty($adhyapaka_sabdham[$key])) ? 'checked="checked"' : '' ?>
                                             <div class="form-group">
                                                 <label class="col-sm-3" >Adhyapaka sabdham subscriber </label>
                                                 <div class="col-sm-9">
-                                                    <input   name="adhyapaka_sabdham[]"  type="checkbox" <?php echo $checked ?> >
+                                                    <input name="adhyapaka_sabdham[<?php echo $key ?>]" value="1" type="checkbox" <?php echo $checked ?> >
                                                 </div>
                                             </div>
                                             <?php if ($lastElement == $key) { ?>
@@ -173,6 +173,12 @@
             $this.find(".submit-btn").html('<i class="fa fa-save "></i> Saving');
         });
 
+        function reindexBulkCheckboxes() {
+            $('#teacher-details .teacher-entry').each(function (idx) {
+                $(this).find('input[type="checkbox"]').attr('name', 'adhyapaka_sabdham[' + idx + ']').val('1');
+            });
+        }
+
         $(document).on('click', '.btn-add', function (e) {
             e.preventDefault();
             var controlForm = $('#teacher-details:first'),
@@ -181,7 +187,8 @@
             var clone = currentEntry.clone();
             var newEntry = $(clone).appendTo(controlForm);
 
-            newEntry.find('input').val('');
+            newEntry.find('input').not(':checkbox').val('');
+            newEntry.find('input:checkbox').prop('checked', false).val('1');
             controlForm.find('.btn-add:not(:last)')
                     .removeClass('btn-default').addClass('btn-danger')
                     .removeClass('btn-add').addClass('btn-remove')
@@ -190,8 +197,10 @@
             clone.find('.has-error').removeClass('has-error');
             clone.find('.select2-designation, .select2-type').val(0).trigger('change');
             currentEntry.find('.select2-designation, .select2-type').select2();
+            reindexBulkCheckboxes();
         }).on('click', '.btn-remove', function (e) {
             $(this).parents('.teacher-entry:first').remove();
+            reindexBulkCheckboxes();
             e.preventDefault();
             return false;
         });

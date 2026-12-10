@@ -23,22 +23,48 @@ class Input
      *                              escapes on output instead of on input, so
      *                              this is intentionally not applied here.
      */
-    public function post($index = null, bool $xssClean = false)
+    private function fetchFromArray(array $source, $index = null)
     {
         if ($index === null) {
-            return $_POST;
+            return $source;
         }
 
-        return $_POST[$index] ?? null;
+        $key = (string) $index;
+        if (array_key_exists($key, $source)) {
+            return $source[$key];
+        }
+
+        if (str_contains($key, '[')) {
+            $trimmed = rtrim($key);
+            if (str_ends_with($trimmed, '[]')) {
+                $trimmed = substr($trimmed, 0, -2);
+            }
+            if ($trimmed !== '' && ! str_contains($trimmed, '[')) {
+                return $source[$trimmed] ?? null;
+            }
+            if (preg_match_all('/([^\[\]]+)/', $trimmed, $m) && ! empty($m[1])) {
+                $ref = $source;
+                foreach ($m[1] as $part) {
+                    if (! is_array($ref) || ! array_key_exists($part, $ref)) {
+                        return null;
+                    }
+                    $ref = $ref[$part];
+                }
+                return $ref;
+            }
+        }
+
+        return null;
+    }
+
+    public function post($index = null, bool $xssClean = false)
+    {
+        return $this->fetchFromArray($_POST, $index);
     }
 
     public function get($index = null, bool $xssClean = false)
     {
-        if ($index === null) {
-            return $_GET;
-        }
-
-        return $_GET[$index] ?? null;
+        return $this->fetchFromArray($_GET, $index);
     }
 
     /**
@@ -46,12 +72,20 @@ class Input
      */
     public function post_get($index = null, bool $xssClean = false)
     {
-        return $_POST[$index] ?? $_GET[$index] ?? null;
+        if ($index === null) {
+            return $_POST !== [] ? $_POST : $_GET;
+        }
+
+        return $this->fetchFromArray($_POST, $index) ?? $this->fetchFromArray($_GET, $index);
     }
 
     public function get_post($index = null, bool $xssClean = false)
     {
-        return $_GET[$index] ?? $_POST[$index] ?? null;
+        if ($index === null) {
+            return $_GET !== [] ? $_GET : $_POST;
+        }
+
+        return $this->fetchFromArray($_GET, $index) ?? $this->fetchFromArray($_POST, $index);
     }
 
     public function server($index = null, bool $xssClean = false)

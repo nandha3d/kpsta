@@ -371,7 +371,7 @@ class Teacher_model extends MembershipModel {
     }
 
     public function getById($param) {
-        $this->db->select('t.id, t.name, t.teacher_type, tr.school_id, tr.designation_id, td.name AS designationName, tr.id AS processId, tr.is_confirmed, sd.id AS subDistId,  sd.name AS subDist, ed.id AS eduDistId, ed.name AS eduDist, '
+        $this->db->select('t.id, t.name, t.mobile, t.adhyapaka_sabdham_subscriber, t.teacher_type, tr.school_id, tr.designation_id, td.name AS designationName, tr.id AS processId, tr.is_confirmed, sd.id AS subDistId,  sd.name AS subDist, ed.id AS eduDistId, ed.name AS eduDist, '
                 . ' d.id AS distId, d.name AS dist, s.name AS schoolName, b.id AS branch, b.name AS branchName ');
         $this->db->where(array("t.id" => $param['id']));
         $this->db->join('teacher_process tr', 't.id = tr.teacher_id', 'left');
