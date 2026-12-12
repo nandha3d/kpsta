@@ -241,7 +241,8 @@
 
     <div class="reaction-gallery-side">
       <div class="reaction-header">
-        <h2>Reaction Gallery</h2>
+        <h2><a href="<?php echo base_url('reaction-gallery'); ?>" style="color:inherit; text-decoration:none;">Reaction Gallery</a></h2>
+        <a href="<?php echo base_url('reaction-gallery'); ?>" class="btn-view-all reaction-view-all">View All</a>
       </div>
       <?php if(!empty($reactionGalleryImages)) { ?>
         <div class="reaction-slider-container">
@@ -450,7 +451,7 @@
           'badge' => 'KPSTA Reaction Poster',
           'title' => $chosenImg['description'] ?? 'Reaction Poster',
           'image' => base_url('uploads/reaction_gallery/' . $chosenImg['image']),
-          'url'   => base_url('gallery'),
+          'url'   => base_url('reaction-gallery'),
           'cta'   => 'Reaction Gallery &rarr;',
         ];
       }

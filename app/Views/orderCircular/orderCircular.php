@@ -27,7 +27,7 @@
     </marquee>
   </div>
 
-  <main class="page-list">
+  <main class="page-list page-order-circular">
     <div class="container">
 
       <?php
@@ -49,7 +49,7 @@
       ?>
 
       <!-- Search & Filter Toolbar: Year, Month, Label Dropdown & Clear Action -->
-      <div class="order-filter-toolbar" style="display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 12px; margin-bottom: 2rem; position: relative;">
+      <div class="order-filter-toolbar" style="display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 12px; margin-bottom: 1rem; position: relative;">
         
         <!-- Year Filter -->
         <div style="min-width: 140px; flex: 1; max-width: 170px;">

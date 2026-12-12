@@ -55,4 +55,18 @@ class Gallery extends PublicController {
         $this->load->view('footer', $footer);
     }
 
+    public function reactionGallery() {
+        $this->load->model('ReactionGallery_model');
+        $content['reactions'] = $this->ReactionGallery_model->getAll([
+            'isPublish' => TRUE,
+            'limit'     => 200,
+            'offset'    => 0,
+        ]) ?: [];
+
+        $header['page_title'] = 'Reaction Gallery | KPSTA';
+        $this->load->view('header', $header);
+        $this->load->view('gallery/reactionGallery', $content);
+        $this->load->view('footer');
+    }
+
 }
