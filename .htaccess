@@ -2,14 +2,14 @@ DirectoryIndex index.php index.html
 
 RewriteEngine on
 
-# Force HTTPS
+# Force HTTPS (proxy-safe)
 RewriteCond %{HTTPS} off
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
 RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
 # Force HSTS
 <IfModule mod_headers.c>
     Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
-    Header set Connection keep-alive
 </IfModule>
 
 # ==============================================================================
@@ -93,9 +93,11 @@ RewriteRule (^|/)\.env - [F,L]
 RewriteRule ^(composer\.(json|lock|phar)|package(-lock)?\.json|deploy\.sh|\.cpanel\.yml|playwright\.config\.js|spark)$ - [F,L]
 
 # Apache 2.4 also blocks dotfile access outright where AllowOverride permits it.
-<FilesMatch "^\.">
-    Require all denied
-</FilesMatch>
+<IfModule mod_authz_core.c>
+    <FilesMatch "^\.">
+        Require all denied
+    </FilesMatch>
+</IfModule>
 
 # Front controller.
 RewriteCond $1 !^(index\.php|robots\.txt|uploads|public|css|js)
