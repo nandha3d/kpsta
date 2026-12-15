@@ -218,8 +218,11 @@
     <div class="row" >
         <div class="col-md-7" >
             <div class="form-group"  >
-                <label class="col-md-12">Original Image </label>
-                <div class="pull-left thumbnail-div">
+                <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                    <label style="margin:0;">Original Image </label>
+                    <button type="button" id="btnSelectFullPhoto" class="btn btn-xs btn-default"><i class="fa fa-expand"></i> Select Full Photo</button>
+                </div>
+                <div class="thumbnail-div">
                     <img src="<?php echo isset($formValues['image']) ? base_url(OFFICE_BEARER . '/' . $formValues['image']) . '?t=' . time() : '' ?>" id="thumbnail" style="max-width:100%;max-height: 300px;"  alt=""/>
                 </div>
             </div>
@@ -228,8 +231,8 @@
 
         <div class="col-md-5">
             <div class="form-group">
-                <label class="col-md-12">Thumbnail Preview </label>
-                <div style=" float:left; position:relative; overflow:hidden; width:173px; height:214px;" class="thumbnail_preview_loader">
+                <label style="display:block;">Thumbnail Preview </label>
+                <div style="position:relative; overflow:hidden; width:173px; height:214px;" class="thumbnail_preview_loader">
                     <img  style="position: relative; max-width: none !important;" id="thumbnail_preview"  src="<?php echo isset($formValues['image']) ? base_url(OFFICE_BEARER . '/' . $formValues['image']) . '?t=' . time() : '' ?>" />
                     <input type="hidden"  id="x1">
                     <input type="hidden"  id="y1">

@@ -110,15 +110,25 @@ $('body').on('change', '#modal input[name="image"]', function () {
 
         var reader = new FileReader();
         reader.onload = function (e) {
-            $('#thumbnail').attr('src', e.target.result);
+            var $thumb = $('#modal').find('#thumbnail');
+            $thumb.off('load.obSecCrop').one('load.obSecCrop', function () {
+                $('#modal .thumbnail_preview_loader').find('i').remove();
+                initCropperOnThumbnail();
+            });
+            $thumb.attr('src', e.target.result);
             $('#thumbnail_preview').attr('src', e.target.result);
-        };
-        reader.onloadend = function () {
-            $('#modal .thumbnail_preview_loader').find('i').remove();
-            setTimeout(initCropperOnThumbnail, 100);
+            if ($thumb[0].complete && $thumb[0].naturalWidth > 0) {
+                $thumb.off('load.obSecCrop');
+                $('#modal .thumbnail_preview_loader').find('i').remove();
+                initCropperOnThumbnail();
+            }
         };
         reader.readAsDataURL(this.files[0]);
     }
+});
+
+$('body').on('click', '#modal #btnSelectFullPhoto', function () {
+    initCropperOnThumbnail();
 });
 
 function initCropperOnThumbnail() {
@@ -126,30 +136,27 @@ function initCropperOnThumbnail() {
     if (!$thumb.length || !$thumb.attr('src')) return;
     $thumb.imgAreaSelect({ remove: true, hide: true });
 
-    var curW = $thumb.width() || 250;
-    var curH = $thumb.height() || 300;
-    var initW = Math.round(curW * 0.75);
-    var initH = Math.round(initW * (imageHeightThumb / imageWidthThumb));
-    if (initH > curH) {
-        initH = Math.round(curH * 0.85);
-        initW = Math.round(initH * (imageWidthThumb / imageHeightThumb));
-    }
-    var initX1 = Math.max(0, Math.round((curW - initW) / 2));
-    var initY1 = Math.max(0, Math.round((curH - initH) / 2));
+    var curW = $thumb.width();
+    var curH = $thumb.height();
+    if (!curW || !curH) return;
+
+    var $container = $thumb.closest('.thumbnail-div');
 
     $thumb.imgAreaSelect({
-        aspectRatio: imageWidthThumb + ':' + imageHeightThumb,
-        x1: initX1,
-        y1: initY1,
-        x2: initX1 + initW,
-        y2: initY1 + initH,
+        x1: 0,
+        y1: 0,
+        x2: Math.round(curW),
+        y2: Math.round(curH),
         handles: true,
-        minWidth: 40,
-        minHeight: 50,
-        parent: $('.modal-content-form').length ? $('.modal-content-form') : $('#modal'),
+        minWidth: 30,
+        minHeight: 30,
+        show: true,
+        parent: $container.length ? $container : $('.modal-content-form'),
         onSelectChange: preview,
+        onSelectEnd: preview,
         onInit: function (img, sel) { preview(img, sel); }
     });
+    preview($thumb[0], { x1: 0, y1: 0, width: curW, height: curH });
 }
 
 function preview(img, selection) {
@@ -159,21 +166,24 @@ function preview(img, selection) {
     var current_height = $thumb.height();
     if (!current_width || !current_height) return;
 
-    var scaleX = imageWidthThumb / selection.width;
-    var scaleY = imageHeightThumb / selection.height;
+    var fitScale = Math.min(imageWidthThumb / selection.width, imageHeightThumb / selection.height);
+    var $loader = $('#modal').find('.thumbnail_preview_loader');
+    var frameW = Math.max(24, Math.round(selection.width * fitScale));
+    var frameH = Math.max(24, Math.round(selection.height * fitScale));
+    $loader.css({ width: frameW + 'px', height: frameH + 'px' });
 
     $('#modal').find('#thumbnail_preview').css({
-        width: Math.round(scaleX * current_width) + 'px',
-        height: Math.round(scaleY * current_height) + 'px',
-        marginLeft: '-' + Math.round(scaleX * selection.x1) + 'px',
-        marginTop: '-' + Math.round(scaleY * selection.y1) + 'px'
+        width: Math.round(fitScale * current_width) + 'px',
+        height: Math.round(fitScale * current_height) + 'px',
+        marginLeft: '-' + Math.round(fitScale * selection.x1) + 'px',
+        marginTop: '-' + Math.round(fitScale * selection.y1) + 'px'
     });
-    $('#x1').val(selection.x1);
-    $('#y1').val(selection.y1);
-    $('#x2').val(current_width);
-    $('#y2').val(current_height);
-    $('#w').val(selection.width);
-    $('#h').val(selection.height);
+    $('#x1').val(Math.round(selection.x1));
+    $('#y1').val(Math.round(selection.y1));
+    $('#x2').val(Math.round(current_width));
+    $('#y2').val(Math.round(current_height));
+    $('#w').val(Math.round(selection.width));
+    $('#h').val(Math.round(selection.height));
 }
 
 // Form submit (Add / Edit)
