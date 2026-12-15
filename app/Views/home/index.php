@@ -221,7 +221,12 @@
               <div class="news-date" style="margin-bottom: 0;"><?php echo isset($newsItem['created_at']) ? display_date($newsItem['created_at']) : ''; ?></div>
               <?php 
                 $cleanHomeHeading = trim(strip_tags($newsItem['heading'] ?? ''));
-                $homeNewsShareText = "*KPSTA News*\n*" . $cleanHomeHeading . "*\n" . base_url('news');
+                $cleanHomeSnippet = trim(preg_replace('/\s+/', ' ', strip_tags($newsItem['content'] ?? '')));
+                if (mb_strlen($cleanHomeSnippet) > 140) {
+                    $cleanHomeSnippet = mb_substr($cleanHomeSnippet, 0, 137) . '...';
+                }
+                $homeNewsLink = base_url('news/view/' . (int)$newsItem['id']);
+                $homeNewsShareText = "*KPSTA News*\n*" . $cleanHomeHeading . "*\n\n" . ($cleanHomeSnippet !== '' ? $cleanHomeSnippet . "\n\n" : '') . $homeNewsLink;
                 $homeNewsWaUrl = 'https://api.whatsapp.com/send?text=' . rawurlencode($homeNewsShareText);
               ?>
               <a href="<?php echo $homeNewsWaUrl; ?>" target="_blank" rel="noopener noreferrer" class="btn-whatsapp-circle btn-whatsapp-circle-sm" title="Share on WhatsApp" aria-label="Share on WhatsApp">
@@ -232,7 +237,7 @@
             </div>
             <div class="news-title"><?php echo isset($newsItem['heading']) ? $newsItem['heading'] : ''; ?></div>
             <!-- If news details exists, use its route, else point to news page -->
-            <a href="<?php echo base_url('news'); ?>" class="news-readmore">Read More</a>
+            <a href="<?php echo $homeNewsLink; ?>" class="news-readmore">Read More</a>
           </div>
         </div>
         <?php } } ?>

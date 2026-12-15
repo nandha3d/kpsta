@@ -89,6 +89,8 @@ $routes->add('gallery/(:segment)', 'Gallery::singleAlbum/$1');
 $routes->add('Gallery/(:segment)', 'Gallery::singleAlbum/$1');
 $routes->add('news', 'News::index');
 $routes->add('News', 'News::index');
+$routes->add('news/view/(:num)', 'News::view/$1');
+$routes->add('News/view/(:num)', 'News::view/$1');
 $routes->add('news/(:num)', 'News::index');
 $routes->add('district', 'District::index');
 $routes->add('District', 'District::index');

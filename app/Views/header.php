@@ -3,8 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title><?php echo !empty($page_title) ? htmlspecialchars($page_title, ENT_QUOTES, 'UTF-8') : "KPSTA - Kerala Pradesh School Teachers' Association | Home"; ?></title>
-  <meta name="description" content="Official website of Kerala Pradesh School Teachers' Association (KPSTA), the largest school teachers association in Kerala united for quality education.">
+  <?php
+    $metaTitle = !empty($page_title) ? $page_title : "KPSTA - Kerala Pradesh School Teachers' Association | Home";
+    $metaDesc  = !empty($meta_description) ? $meta_description : "Official website of Kerala Pradesh School Teachers' Association (KPSTA), the largest school teachers association in Kerala united for quality education.";
+    $metaType  = !empty($og_type) ? $og_type : 'website';
+    $metaUrl   = !empty($og_url) ? $og_url : base_url($this->uri->uri_string() ?: '');
+    $metaImage = !empty($og_image) ? $og_image : base_url('public/images/logo.png');
+  ?>
+  <title><?php echo htmlspecialchars($metaTitle, ENT_QUOTES, 'UTF-8'); ?></title>
+  <meta name="description" content="<?php echo htmlspecialchars($metaDesc, ENT_QUOTES, 'UTF-8'); ?>">
+  <meta property="og:site_name" content="KPSTA">
+  <meta property="og:type" content="<?php echo htmlspecialchars($metaType, ENT_QUOTES, 'UTF-8'); ?>">
+  <meta property="og:title" content="<?php echo htmlspecialchars($metaTitle, ENT_QUOTES, 'UTF-8'); ?>">
+  <meta property="og:description" content="<?php echo htmlspecialchars($metaDesc, ENT_QUOTES, 'UTF-8'); ?>">
+  <meta property="og:url" content="<?php echo htmlspecialchars($metaUrl, ENT_QUOTES, 'UTF-8'); ?>">
+  <meta property="og:image" content="<?php echo htmlspecialchars($metaImage, ENT_QUOTES, 'UTF-8'); ?>">
+  <meta property="og:image:secure_url" content="<?php echo htmlspecialchars($metaImage, ENT_QUOTES, 'UTF-8'); ?>">
+  <meta name="twitter:card" content="<?php echo !empty($og_image) ? 'summary_large_image' : 'summary'; ?>">
+  <meta name="twitter:title" content="<?php echo htmlspecialchars($metaTitle, ENT_QUOTES, 'UTF-8'); ?>">
+  <meta name="twitter:description" content="<?php echo htmlspecialchars($metaDesc, ENT_QUOTES, 'UTF-8'); ?>">
+  <meta name="twitter:image" content="<?php echo htmlspecialchars($metaImage, ENT_QUOTES, 'UTF-8'); ?>">
   <link rel="icon" href="<?php echo base_url('public/images/logo.png'); ?>" type="image/png">
   <link rel="shortcut icon" href="<?php echo base_url('public/images/logo.png'); ?>" type="image/png">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;500;600;700;800&family=Noto+Serif+Malayalam:wght@600;700;800&display=swap" />

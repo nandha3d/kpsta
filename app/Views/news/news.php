@@ -14,13 +14,13 @@
           <?php foreach ($listNews as $news) { ?>
             <div class="news-card">
               <?php if (!empty($news['image'])) { ?>
-                <div class="news-image">
-                  <img src="<?php echo base_url('uploads/news/' . $news['image']); ?>" alt="News Image">
-                </div>
+                <a href="<?php echo base_url('news/view/' . (int)$news['id']); ?>" class="news-image" style="display:block;">
+                  <img src="<?php echo base_url('uploads/news/' . rawurlencode($news['image'])); ?>" alt="<?php echo htmlspecialchars(trim(strip_tags($news['heading'])), ENT_QUOTES, 'UTF-8'); ?>">
+                </a>
               <?php } else { ?>
-                <div class="news-image-placeholder">
+                <a href="<?php echo base_url('news/view/' . (int)$news['id']); ?>" class="news-image-placeholder" style="text-decoration:none;">
                   <span class="material-symbols-outlined">newspaper</span>
-                </div>
+                </a>
               <?php } ?>
               
               <div class="news-content">
@@ -31,7 +31,8 @@
                   if (mb_strlen($cleanSnippet) > 160) {
                       $cleanSnippet = mb_substr($cleanSnippet, 0, 157) . '...';
                   }
-                  $newsShareText = "*KPSTA News*\n*" . $cleanHeading . "*\n\n" . $cleanSnippet . "\n\n" . base_url('news');
+                  $newsUrl = base_url('news/view/' . (int)$news['id']);
+                  $newsShareText = "*KPSTA News*\n*" . $cleanHeading . "*\n\n" . ($cleanSnippet !== '' ? $cleanSnippet . "\n\n" : '') . $newsUrl;
                   $waNewsUrl = 'https://api.whatsapp.com/send?text=' . rawurlencode($newsShareText);
                 ?>
                 <div class="news-card-header">
@@ -51,7 +52,7 @@
                   </a>
                 </div>
                 
-                <h3 class="news-heading"><?php echo $news['heading']; ?></h3>
+                <h3 class="news-heading"><a href="<?php echo $newsUrl; ?>" style="color:inherit; text-decoration:none;"><?php echo $news['heading']; ?></a></h3>
                 
                 <div class="news-text">
                   <?php echo $news['content']; ?>
