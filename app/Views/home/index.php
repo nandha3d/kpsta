@@ -220,11 +220,8 @@
             <div style="display: flex; justify-content: space-between; align-items: center;">
               <div class="news-date" style="margin-bottom: 0;"><?php echo isset($newsItem['created_at']) ? display_date($newsItem['created_at']) : ''; ?></div>
               <?php 
-                $cleanHomeHeading = trim(strip_tags($newsItem['heading'] ?? ''));
-                $cleanHomeSnippet = trim(preg_replace('/\s+/', ' ', strip_tags($newsItem['content'] ?? '')));
-                if (mb_strlen($cleanHomeSnippet) > 140) {
-                    $cleanHomeSnippet = mb_substr($cleanHomeSnippet, 0, 137) . '...';
-                }
+                $cleanHomeHeading = plain_text($newsItem['heading'] ?? '');
+                $cleanHomeSnippet = plain_text($newsItem['content'] ?? '', 200);
                 $homeNewsLink = base_url('news/view/' . (int)$newsItem['id']);
                 $homeNewsShareText = "*KPSTA News*\n*" . $cleanHomeHeading . "*\n\n" . ($cleanHomeSnippet !== '' ? $cleanHomeSnippet . "\n\n" : '') . $homeNewsLink;
                 $homeNewsWaUrl = 'https://api.whatsapp.com/send?text=' . rawurlencode($homeNewsShareText);

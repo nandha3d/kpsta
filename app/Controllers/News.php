@@ -76,20 +76,19 @@ class News extends PublicController {
     }
 
     private function buildNewsMeta(array $newsItem): array {
-        $heading = trim(strip_tags((string)($newsItem['heading'] ?? '')));
-        $snippet = trim(preg_replace('/\s+/', ' ', strip_tags((string)($newsItem['content'] ?? ''))));
-        if (mb_strlen($snippet) > 160) {
-            $snippet = mb_substr($snippet, 0, 157) . '...';
-        }
-        $imgFile = trim((string)($newsItem['image'] ?? ''));
-        $ogImage = $imgFile !== ''
-            ? base_url('uploads/news/' . rawurlencode($imgFile))
-            : base_url('public/images/home_01.jpg');
+        $heading = plain_text($newsItem['heading'] ?? '');
+        $snippet = plain_text($newsItem['content'] ?? '', 200);
+
+        // Compressed 1200x630 copy of the news photo so WhatsApp shows the large card.
+        $share = news_share_image($newsItem['image'] ?? '')
+            ?: ['url' => base_url('public/images/home_01.jpg'), 'width' => null, 'height' => null];
 
         return [
             'page_title'       => ($heading !== '' ? $heading . ' | ' : '') . 'KPSTA News',
             'meta_description' => $snippet !== '' ? $snippet : $heading,
-            'og_image'         => $ogImage,
+            'og_image'         => $share['url'],
+            'og_image_width'   => $share['width'],
+            'og_image_height'  => $share['height'],
         ];
     }
 

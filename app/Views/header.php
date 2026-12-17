@@ -19,6 +19,12 @@
   <meta property="og:url" content="<?php echo htmlspecialchars($metaUrl, ENT_QUOTES, 'UTF-8'); ?>">
   <meta property="og:image" content="<?php echo htmlspecialchars($metaImage, ENT_QUOTES, 'UTF-8'); ?>">
   <meta property="og:image:secure_url" content="<?php echo htmlspecialchars($metaImage, ENT_QUOTES, 'UTF-8'); ?>">
+  <?php if (!empty($og_image_width) && !empty($og_image_height)): ?>
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="<?php echo (int) $og_image_width; ?>">
+  <meta property="og:image:height" content="<?php echo (int) $og_image_height; ?>">
+  <?php endif; ?>
+  <meta property="og:image:alt" content="<?php echo htmlspecialchars($metaTitle, ENT_QUOTES, 'UTF-8'); ?>">
   <meta name="twitter:card" content="<?php echo !empty($og_image) ? 'summary_large_image' : 'summary'; ?>">
   <meta name="twitter:title" content="<?php echo htmlspecialchars($metaTitle, ENT_QUOTES, 'UTF-8'); ?>">
   <meta name="twitter:description" content="<?php echo htmlspecialchars($metaDesc, ENT_QUOTES, 'UTF-8'); ?>">

@@ -26,11 +26,8 @@
               <div class="news-content">
                 <?php 
                   $newsDate = display_date($news['created_at'], 'F d, Y'); 
-                  $cleanHeading = trim(strip_tags($news['heading']));
-                  $cleanSnippet = trim(preg_replace('/\s+/', ' ', strip_tags($news['content'])));
-                  if (mb_strlen($cleanSnippet) > 160) {
-                      $cleanSnippet = mb_substr($cleanSnippet, 0, 157) . '...';
-                  }
+                  $cleanHeading = plain_text($news['heading']);
+                  $cleanSnippet = plain_text($news['content'], 200);
                   $newsUrl = base_url('news/view/' . (int)$news['id']);
                   $newsShareText = "*KPSTA News*\n*" . $cleanHeading . "*\n\n" . ($cleanSnippet !== '' ? $cleanSnippet . "\n\n" : '') . $newsUrl;
                   $waNewsUrl = 'https://api.whatsapp.com/send?text=' . rawurlencode($newsShareText);
